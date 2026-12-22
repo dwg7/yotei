@@ -2,7 +2,7 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Protocol, EqualTilesArchive } from "../work/ext/plugin/build/index.js";
 import { open } from "@equat/reader";
-import { RangeSource, tileReader } from "./source";
+import { RangeSource } from "./source";
 import { APPROVAL_NUMBER, DATA_BASE, AREAS, REPO_URL, type Area } from "./config";
 
 maplibregl.setWorkerUrl(new URL("maplibre-gl-worker.mjs", location.href).href);
@@ -25,7 +25,7 @@ function register(a: Area) {
       const index = { ...(eq.getIndex() as any), attribution: undefined };
       // orderOffset 0: read elevation as fine as the screen needs (the default is one order coarser).
       protocol.add(new (EqualTilesArchive as any)(a.id, {
-        index, readTile: tileReader(eq, index.rootOrder ?? 5),
+        index, readTile: (f: number, o: number, x: number, y: number) => eq.getTile(f, o, x, y, { decompress: true }),
         dem: { orderOffset: 0 },
       }));
       return { bytes: index.bytes as number, warnings: eq.warnings };

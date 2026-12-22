@@ -12,7 +12,7 @@ The data here may change or be withdrawn.
 
 - Demo: <https://dwg7.unopengis.org/yotei/>
 - Data: `https://data.source.coop/smartmaps/foil4gr1/yotei/<area>.equat` for `yotei`, `chikyu`, `shiripa`
-- Documents: [documentation/](documentation/README.md)
+- Documents: [documents/](documents/README.md)
 
 ## Areas
 

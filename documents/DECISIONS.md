@@ -226,3 +226,8 @@ GSI's download is manual, and no update information has come from GSI, so the da
 there is nothing to update today. The condition "obtain the latest after approval" is met by a check made right after
 the approval: if there has been no update, the data in hand is confirmed as the latest; if GSI has published an update
 before the approval, it is downloaded and the areas are rebuilt before the official release. Refines Y14.
+
+## Y20: The documents folder is `documents/` (2026-12-23, Hidenori)
+
+As in the sister repositories, not `documentation/`. Replaces the folder name in Y14 and Y18; where older entries write
+`documentation/`, read `documents/`.

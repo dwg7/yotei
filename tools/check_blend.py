@@ -69,6 +69,6 @@ def c9e(H, L):
 
 
 res["C9e_before"] = c9e(H0, L); res["C9e_after"] = c9e(F, LF)
-json.dump(res, open(os.path.join(root, "documentation", "reports", f"blend_{site}{bl.SUFFIX}.json"), "w"), indent=1)
+json.dump(res, open(os.path.join(root, "documents", "reports", f"blend_{site}{bl.SUFFIX}.json"), "w"), indent=1)
 for k, v in res.items():
     print(k, json.dumps(v))

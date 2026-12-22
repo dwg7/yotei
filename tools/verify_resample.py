@@ -11,7 +11,7 @@ def load(name):
     sp = importlib.util.spec_from_file_location(name, os.path.join(root, "tools", name + ".py"))
     m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
 eq, rs = load("eqhealpix"), load("resample")
-inv = json.load(open(os.path.join(root, "documentation", "reports", "pilot_inventory.json")))
+inv = json.load(open(os.path.join(root, "documents", "reports", "pilot_inventory.json")))
 tiles, face, W, order = inv["tiles"], inv["face"], 512, inv["order"]
 rng = np.random.default_rng(13)
 

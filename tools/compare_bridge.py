@@ -94,7 +94,7 @@ def pct(hist, q):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--workers", type=int, default=4); ap.add_argument("--decoded", action="store_true", help="compare the decoded hpxd grids (work/dec/13) instead of the float grids"); a = ap.parse_args()
-    inv = json.load(open(os.path.join(root, "documentation", "reports", "pilot_inventory.json")))
+    inv = json.load(open(os.path.join(root, "documents", "reports", "pilot_inventory.json")))
     t0 = time.time()
     org = build_mosaic() if not os.path.exists(mosaic_path) else (lambda r: (r[0], r[2], (r[1] - r[0] + 1) * TS, (r[3] - r[2] + 1) * TS))(tiles_range())
     print("mosaic ready", org, f"{time.time() - t0:.0f} s", flush=True)

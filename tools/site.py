@@ -5,4 +5,4 @@ SITE = os.environ.get("YOTEI_SITE", "yotei")
 def paths(root):
     s = "" if SITE == "yotei" else "_" + SITE
     return {"work": os.path.join(root, "work" + s), "inputs": os.path.join(root, "inputs" + s), "out": os.path.join(root, "out" + s),
-            "inventory": os.path.join(root, "documentation", "reports", "pilot_inventory.json" if SITE == "yotei" else SITE + "_inventory.json")}
+            "inventory": os.path.join(root, "documents", "reports", "pilot_inventory.json" if SITE == "yotei" else SITE + "_inventory.json")}

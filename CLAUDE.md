@@ -2,7 +2,7 @@
 
 Guidance for Claude working on Project Yotei.
 
-Read `README.md`, then `documentation/README.md` and what it lists.
+Read `README.md`, then `documents/README.md` and what it lists.
 
 ## Language
 
@@ -28,7 +28,7 @@ and Mapterhorn upstream, may read it). One language per document.
 
 ## Working practice
 
-- Decisions are numbered (Y1, Y2, ...) in `documentation/DECISIONS.md`. Measured numbers and estimates are labelled.
+- Decisions are numbered (Y1, Y2, ...) in `documents/DECISIONS.md`. Measured numbers and estimates are labelled.
 - Before a risky design or before phase 3, get an independent review.
 - Before committing a `.md` file, grep it for stray tool-call markup (the same check the bridge
   repo uses; its patterns are not written out here so that this file stays clean).

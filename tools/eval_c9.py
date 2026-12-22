@@ -133,6 +133,6 @@ for t1, t2 in ((1, 2), (2, 3), (1, 3)):   # lineage codes: 1 = 1 m, 2 = 5 m, 3 =
     e[f"{t1}|{t2}"] = {"boundary_pairs": int(c.size), "mean_cross": float(c.mean()) if c.size else None, "mean_inside": float(i.mean()) if i.size else None,
                       "ratio": float(c.mean() / i.mean()) if c.size >= 1000 else None}
 res["C9e"] = e
-json.dump(res, open(os.path.join(root, "documentation", "reports", f"C9_{site}{os.environ.get('C9_SUFFIX', '')}.json"), "w"), indent=1)
+json.dump(res, open(os.path.join(root, "documents", "reports", f"C9_{site}{os.environ.get('C9_SUFFIX', '')}.json"), "w"), indent=1)
 for k, v in res.items():
     print(k, json.dumps({a: (round(b, 4) if isinstance(b, float) else b) for a, b in v.items()}) if k != "C9e" else json.dumps(v))

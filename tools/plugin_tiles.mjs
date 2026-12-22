@@ -1,7 +1,7 @@
 // Builds Web Mercator Terrarium PNGs with the plugin's DemArchive (built plugin, in Node) from one of our bundles and writes
 // work/mtiles/<tag>/<z>/<x>/<y>.png. Default site: the Yotei pilot (a 5 x 5 block of tiles around the summit). With a
 // site name (e.g. chikyu_A) it uses out_<site>/index.json, work_<site>/hpxd and every tile that touches the site's window
-// (documentation/reports/<site>_inventory.json, window_lonlat).
+// (documents/reports/<site>_inventory.json, window_lonlat).
 // Run from the repo root: node --experimental-transform-types tools/plugin_tiles.mjs <z> <orderOffset> <tag> [site]
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { DemArchive } from '../work/ext/plugin/build/index.js';
@@ -19,7 +19,7 @@ const tx = (lon) => Math.floor((lon + 180) / 360 * n);
 const ty = (lat) => Math.floor((1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n);
 let x0, x1, y0, y1;
 if (site) {
-  const inv = JSON.parse(readFileSync(`documentation/reports/${site}_inventory.json`, 'utf8'));
+  const inv = JSON.parse(readFileSync(`documents/reports/${site}_inventory.json`, 'utf8'));
   const [w, s, e, nn] = inv.window_lonlat;
   [x0, x1, y0, y1] = [tx(w), tx(e), ty(nn), ty(s)];
 } else {

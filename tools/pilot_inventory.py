@@ -62,7 +62,7 @@ out = {"summit_lonlat": SUMMIT, "half_km": HALF_KM, "order": ORDER, "face": face
 import importlib.util as _iu
 _sp = _iu.spec_from_file_location("site_", os.path.join(root, "tools", "site.py")); _site = _iu.module_from_spec(_sp); _sp.loader.exec_module(_site)
 P = _site.paths(root)
-os.makedirs(os.path.join(root, "documentation", "reports"), exist_ok=True)
+os.makedirs(os.path.join(root, "documents", "reports"), exist_ok=True)
 with open(P["inventory"], "w") as fh:
     json.dump(out, fh)
 print("face", face, "tiles", len(tiles), "ix", out["ix_range"], "iy", out["iy_range"])

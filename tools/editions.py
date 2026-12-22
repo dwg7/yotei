@@ -42,7 +42,7 @@ def newer(inv, folder):
 if __name__ == "__main__":
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     for area in ("yotei", "chikyu", "shiripa"):
-        inv = json.load(open(os.path.join(root, "documentation", "reports", f"final_{area}_inventory.json")))
+        inv = json.load(open(os.path.join(root, "documents", "reports", f"final_{area}_inventory.json")))
         found = newer(inv, sys.argv[1])
         print(area, "editions used:", of(inv))
         print(area, "files with a newer edition:", {t: len(p) for t, p in found.items()})

@@ -22,7 +22,8 @@ The GSI files are read as the GeoTIFFs published in `smartmaps/japan-geotiff-dem
 
 - One resampling from the source grid to HEALPix NESTED cells on the authalic sphere of GRS80, Norder 13.
 - Seam rule between tiers: the coarser side is shifted towards the finer one, by at most 10 m, fading over about 100 m;
-  10 m data is not used within about 100 m of both the sea and 1 m or 5 m data.
+  10 m data is not used within about 100 m of both the sea and 1 m or 5 m data, and GLO-30 is set to 0 m there where
+  it stands higher.
 - Coarser levels: mean of the valid children, down to Norder 5; pixels of those levels outside the data take GLO-30
   (0 m where no GLO-30 file was fetched, far from the area).
 - `hpxd` version 2, lossless against the rounded values.
@@ -35,4 +36,5 @@ The GSI files are read as the GeoTIFFs published in `smartmaps/japan-geotiff-dem
 - The sea is GLO-30 (about 30 m).
 - Around an area the coarser levels carry GLO-30 (Y21): coarse, and a small step or shading line can show where it
   meets the 1 m data.
-- Where the sea tier meets steep coast, GLO-30 stands above sea level in a narrow strip (up to about 75 m at Shiripa).
+- Within about 100 m of both the open sea and 1 m or 5 m data, GLO-30 is not allowed above 0 m (Y22). A rock or a
+  structure that only GLO-30 has, in that strip, disappears.

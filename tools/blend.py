@@ -74,7 +74,19 @@ def apply_fringe(layers, h, l, sea_layer):
     layers = {**layers, 3: np.where(fr, np.nan, layers[3]).astype(np.float32)}
     h = np.where(fr, sea_layer, h).astype(np.float32)
     l = np.where(fr, np.where(np.isnan(sea_layer), 0, 4), l).astype(np.uint8)
+    h = np.where(clamp_sea(layers, h, l), 0.0, h).astype(np.float32)
     return layers, h, l
+
+
+def clamp_sea(layers, h, l):
+    """pixels of the sea tier that stand above 0 m in the same fringe (GLO-30's 30 m pixels carry the cliff out over
+    the water that the finer data leaves empty): True where they are to be set to 0 m (Y22)"""
+    up = (l == 4) & (h > 0)
+    open_sea = (l == 4) & (h <= 2.0)
+    fine = ~np.isnan(layers[1]) | ~np.isnan(layers[2])
+    if not (up.any() and open_sea.any() and fine.any()):
+        return np.zeros(h.shape, dtype=bool)
+    return up & (ndimage.distance_transform_edt(~open_sea) <= FRINGE) & (ndimage.distance_transform_edt(~fine) <= FRINGE)
 
 
 def blend(layers, h):
@@ -111,7 +123,7 @@ def main():
     for i, (ix, iy) in enumerate(tiles):
         h = np.load(os.path.join(src, f"{ix}_{iy}.h.npy")); l = np.load(os.path.join(src, f"{ix}_{iy}.l.npy"))
         layers = {t: window(ix, iy, f"t{t}", np.nan, HALO) for t in (1, 2, 3)}
-        if sum((~np.isnan(a)).any() for a in layers.values()) > 1:
+        if sum((~np.isnan(a)).any() for a in layers.values()) > 1 or (l == 4).any():   # also 1 m and sea only (Y22)
             hw = window(ix, iy, "h", np.nan, HALO)
             lw = window(ix, iy, "l", 0, HALO).astype(np.uint8)
             layers, hw, lw = apply_fringe(layers, hw, lw, window(ix, iy, "t4", np.nan, HALO))

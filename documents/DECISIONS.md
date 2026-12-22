@@ -241,3 +241,14 @@ outward: 26 m at 25 m outside the north-west edge of shiripa, 2 m at 300 m. Fix 
 gives the invalid pixels of Norder 5 to 12 the GLO-30 value. Norder 13 and every valid pixel are unchanged. The fans
 disappear; the walls to 0 m at land edges go too. Cost: files a little larger (shiripa 5.7 to 6.7 MB). The stretching
 itself may be worth raising with the plugin's author (not done).
+
+## Y22: In the coastal fringe, GLO-30 does not stand above 0 m (2026-12-23)
+
+The 30 m pixels of GLO-30 carry the height of a steep coast out over the water that the 1 m data leaves empty: a
+strip along the shore, up to 75 m high at Shiripa. Hidenori asked to keep working on it. `tools/blend.py`
+(`clamp_sea`): a sea-tier pixel above 0 m that lies within 64 pixels (about 100 m) both of the open sea (sea tier at
+2 m or below) and of 1 m or 5 m data is set to 0 m. This extends Y15 and refines Y12 ("the sea tier as it is") for that
+strip only. Set to 0: 225,346 pixels at chikyu, 52,300 at shiripa; left above 1 m: 0 and 22. The invariants of
+`check_blend.py` hold (1 m pixels and the NaN mask unchanged, no other sea pixel changed, tiles equal one pass).
+Measured also: the public mapterhorn-japan-bridge tiles have the same strip (at 200 sampled points per area where GSI
+has no value and the sea tier is above 5 m in Yotei, all are above 1 m in the bridge; medians 10.8 and 6.1 m).

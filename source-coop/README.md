@@ -10,8 +10,8 @@ carry Copernicus GLO-30.
 | file | area | bytes | SHA-256 |
 |---|---|---|---|
 | `yotei.equat` | Mt. Yotei, about 20 km square (inland) | 48,165,540 | `02df1292fcc71294be3123babaaa4186bd73c3bb3e09ec78f5958ada5a703b7c` |
-| `chikyu.equat` | Cape Chikyu, Muroran, about 7 km square (coast) | 3,288,505 | `0735bfc527bf2a1205c11f105008a1ba89e75e18da2ac29945a580fac27235e4` |
-| `shiripa.equat` | Mt. Shiripa, Yoichi, about 7 km square (coast) | 6,704,950 | `30081276ac8aec2668f3815512368dc1ebc407c0422b106f1e166f8b0041e609` |
+| `chikyu.equat` | Cape Chikyu, Muroran, about 7 km square (coast) | 3,242,409 | `e1c7086a44e64517bc90210fb6c1823c93ed2626084850f614588ab84ca7cd6e` |
+| `shiripa.equat` | Mt. Shiripa, Yoichi, about 7 km square (coast) | 6,671,353 | `80ecf897450320b71a3135bbe5efb35bccbfbec80e48848adddcd0e293e7653f` |
 
 Format: [`.equat`](https://github.com/hfu/equat) (version 0.1 draft), one file per area, read with HTTP Range requests.
 The same area is overwritten when rebuilt; a different area gets a new name. The metadata of each file lists the

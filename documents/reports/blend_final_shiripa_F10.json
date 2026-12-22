@@ -1,21 +1,22 @@
 {
  "I0_layered_composite_differs_px": 0,
  "I1_changed_1m_px": 0,
- "I1_changed_sea_px": 0,
  "I1_nan_mask_differs_px": 0,
  "I2_tier2_changed_beyond_DIST_px": 0,
  "I2_tier3_changed_beyond_DIST_px": 0,
+ "sea_px_set_to_0": 52300,
+ "I1_sea_px_raised_or_moved_otherwise": 0,
  "fringe_10m_px_to_sea": 30130,
  "fringe_10m_px_left": 241,
  "I4_lineage_px_differ": 0,
  "I4_tile_vs_whole_px_differ": 0,
  "I4_max_abs_diff_m": 0.0,
- "I3_changed_px": 40888,
- "I3_changed_more_than_10m_px": 6542,
+ "I3_changed_px": 93171,
+ "I3_changed_more_than_10m_px": 16476,
  "I3_change_abs_median_p99_max": [
-  1.893,
-  63.291,
-  101.686
+  1.938,
+  60.673,
+  172.672
  ],
  "I3_edge_offset_abs_median_p99_max": [
   0.53,

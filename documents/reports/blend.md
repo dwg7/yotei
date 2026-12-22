@@ -56,3 +56,8 @@ value outside 1.5 is shiripa 1 m, 5 m.
 hold; C9e after blending is 1.19 (1m|5m, chikyu) and 1.65 (1m|5m, shiripa); 36,942 and 30,130 fringe pixels of 10 m
 data take the sea value (Y15). At shiripa some of those were high ground at the sea cliff in the 10 m data (changes up
 to about 100 m); where finer data is next to it, that is the accepted cost in Y15.
+
+## Sea clamp in the coastal fringe (Y22, 2026-12-23)
+
+`check_blend.py` after adding it: I0, I1, I2 and I4 hold, no sea pixel changes other than being set to 0 m;
+`sea_px_set_to_0` 225,346 (chikyu), 52,300 (shiripa). C9e ratios unchanged (1.19, 1.65).

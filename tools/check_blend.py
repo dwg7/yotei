@@ -28,7 +28,7 @@ H0 = mosaic(os.path.join(base, "n13"), "h")
 HL = mosaic(os.path.join(base, "n13L"), "h")
 F = mosaic(os.path.join(root, f"work_{site}{bl.SUFFIX}", "n13"), "h")
 res = {"I0_layered_composite_differs_px": int((~same(H0, HL)).sum())}
-res["I1_changed_1m_px"] = int((~same(H0, F) & (L == 1)).sum()); res["I1_changed_sea_px"] = int((~same(H0, F) & (L == 4)).sum())
+res["I1_changed_1m_px"] = int((~same(H0, F) & (L == 1)).sum())   # the sea tier is checked after the fringe rules below
 res["I1_nan_mask_differs_px"] = int((np.isnan(H0) != np.isnan(F)).sum())
 chg = ~same(H0, F)
 for t, finer in ((2, L == 1), (3, (L == 1) | (L == 2))):
@@ -39,6 +39,7 @@ layers = {t: mosaic(os.path.join(base, "n13L"), f"t{t}") for t in (1, 2, 3)}
 sea_layer = mosaic(os.path.join(base, "n13L"), "t4")
 layers, H1, L1 = bl.apply_fringe(layers, H0, L, sea_layer)       # H1, L1: after the coastal fringe rule, before blending
 LF = mosaic(os.path.join(root, f"work_{site}{bl.SUFFIX}", "n13"), "l", np.uint8, 0)
+res["sea_px_set_to_0"] = int(((L == 4) & (H0 > 0) & (H1 == 0)).sum()); res["I1_sea_px_raised_or_moved_otherwise"] = int(((L == 4) & ~same(H0, F) & ~((H0 > 0) & (F == 0))).sum())
 res["fringe_10m_px_to_sea"] = int(((L == 3) & (L1 != 3)).sum()); res["fringe_10m_px_left"] = int((L1 == 3).sum())
 res["I4_lineage_px_differ"] = int((L1 != LF).sum())
 whole, offs = bl.blend(layers, H1)

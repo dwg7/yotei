@@ -1,17 +1,34 @@
-/* Look follows dwg7/dorayaki docs/ (dark, warm accent), as hfu/equat does. */
-:root { color-scheme: dark; font: 14px/1.45 system-ui, sans-serif; }
+/* The map fills the window; one small dark panel floats on it (warm accent, as in dwg7/dorayaki docs/). */
+:root { color-scheme: dark; font: 13px/1.45 system-ui, sans-serif; --glass: rgba(20, 25, 23, .76); --line: #ffffff1f; --accent: #f0c27f; }
 html, body { margin: 0; height: 100%; color: #eef0ea; background: #141917; }
-body { display: flex; flex-direction: column; }
-header { padding: 8px 14px; border-bottom: 1px solid #ffffff1c; }
-header p { margin: 3px 0; color: #cfd5cd; }
-header b { color: #f0c27f; }
-header .status { color: #f0c27f; }
-header .credit { font-size: 12px; color: #98a39a; }
-a { color: #f0c27f; }
-code { color: #eab969; }
-select, button { font: inherit; color: #eef0ea; background: #222a26; border: 1px solid #ffffff33; border-radius: 6px; padding: 2px 8px; }
-button { cursor: pointer; }
-#wrap { position: relative; flex: 1; min-height: 0; }
-#map { position: absolute; inset: 0; }
-.maplibregl-ctrl-attrib { color: #222; font-size: 11px; }
+#map { position: fixed; inset: 0; }
+#panel { position: fixed; z-index: 2; top: max(10px, env(safe-area-inset-top)); left: 10px; max-width: min(300px, calc(100vw - 66px)); padding: 10px 12px; background: var(--glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 6px 24px #0006; overflow: hidden; }
+#panel.loading::after { content: ""; position: absolute; left: 0; bottom: 0; width: 35%; height: 2px; background: var(--accent); animation: slide 1.1s ease-in-out infinite alternate; }
+@keyframes slide { to { transform: translateX(186%); } }
+.head { display: flex; align-items: center; gap: 8px; }
+h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: .06em; }
+.badge { font-size: 10.5px; color: var(--accent); border: 1px solid #f0c27f66; border-radius: 99px; padding: 0 8px; }
+nav { display: flex; gap: 6px; margin-top: 8px; }
+.seg { display: flex; padding: 2px; background: #ffffff12; border-radius: 99px; }
+button { font: inherit; color: inherit; background: none; border: 0; border-radius: 99px; padding: 3px 10px; cursor: pointer; white-space: nowrap; }
+button:focus-visible { outline: 2px solid var(--accent); }
+.seg button[aria-pressed="true"] { color: #1c211e; background: var(--accent); font-weight: 600; }
+#terrain { background: #ffffff12; font-weight: 600; }
+#terrain[aria-pressed="true"] { color: var(--accent); box-shadow: inset 0 0 0 1px #f0c27f99; }
+#about { margin-left: auto; width: 20px; height: 20px; padding: 0; border: 1px solid #ffffff55; font: italic 600 12px/1 Georgia, serif; }
+#about[aria-expanded="true"] { color: #1c211e; background: #eef0ea; }
+#readout { display: block; margin-top: 8px; font-variant-numeric: tabular-nums; color: var(--accent); }
+#readout[hidden] { display: none; }
+#error { margin: 8px 0 0; color: #ffb4a8; }
+#more { margin-top: 8px; padding-top: 2px; border-top: 1px solid var(--line); color: #cfd5cd; font-size: 12px; }
+#more p { margin: 6px 0 0; }
+.links { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+#info { color: #98a39a; font-size: 11px; }
+a { color: var(--accent); }
+.maplibregl-ctrl-group, .maplibregl-ctrl-group:not(:empty) { background: var(--glass); box-shadow: 0 4px 16px #0005; }
+.maplibregl-ctrl-group button { border-radius: 0; }
+.maplibregl-ctrl-group button + button { border-top-color: var(--line); }
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1); }
+.maplibregl-ctrl-scale { color: #eef0ea; background: var(--glass); border-color: #eef0eacc; }
+.maplibregl-ctrl-attrib { color: #222; font-size: 10px; line-height: 1.35; }
 .maplibregl-ctrl-attrib a { color: #234; }

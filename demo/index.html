@@ -8,13 +8,19 @@
 <style>/*CSS*/</style>
 </head>
 <body>
-<header>
-  <p><b>Yotei</b> — 国土地理院の標高データを、面積が等しいタイル(EqualTiles)に一度だけ再標本化した試作です。/ GSI elevation resampled once onto equal-area EqualTiles. <a id="repo">code &amp; documents</a></p>
-  <p id="status" class="status"></p>
-  <p><select id="area"></select> <button id="terrain">3D on/off</button> <span id="info"></span> <code id="readout"></code></p>
-  <p class="credit">範囲の外は粗いデータ(Copernicus GLO-30)です。クリックで標高を表示。/ Around each area the terrain is coarse (Copernicus GLO-30); click to read a height. Drawn with MapLibre GL JS and maplibre-gl-equaltiles (CC0, yuiseki); files are <code>.equat</code> (hfu/equat) on Source Cooperative.</p>
-</header>
-<div id="wrap"><div id="map"></div></div>
+<div id="map"></div>
+<section id="panel">
+  <div class="head"><h1>Yotei</h1><span id="status" class="badge"></span><button id="about" aria-controls="more" aria-expanded="false">i</button></div>
+  <nav><div id="areas" class="seg" role="group"></div><button id="terrain" aria-pressed="true">3D</button></nav>
+  <output id="readout" hidden></output>
+  <p id="error" role="alert" hidden></p>
+  <div id="more" hidden>
+    <p id="lead"></p>
+    <p id="approval"></p>
+    <p class="links"><a id="repo">GitHub</a><a href="https://github.com/yuiseki/maplibre-gl-equaltiles">maplibre-gl-equaltiles</a><a href="https://github.com/hfu/equat">equat</a><a href="https://source.coop/smartmaps/foil4gr1">Source Cooperative</a></p>
+    <p id="info"></p>
+  </div>
+</section>
 <script type="module">/*JS*/</script>
 </body>
 </html>

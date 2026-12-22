@@ -8,6 +8,10 @@ maplibregl.setWorkerUrl(new URL("maplibre-gl-worker.mjs", location.href).href);
 const q = new URLSearchParams(location.search);
 const base = q.get("data") ?? DATA_BASE;
 const $ = (id: string) => document.getElementById(id)!;
+// one language on screen, the browser's choice
+const ja = navigator.language.startsWith("ja");
+const t = (j: string, e: string) => (ja ? j : e);
+document.documentElement.lang = t("ja", "en");
 
 // A function cannot be sent to a Web Worker, so tiles are built in this thread (workers: 0).
 const protocol = new Protocol({ workers: 0, demWorkers: 0, prefetch: false });
@@ -54,8 +58,16 @@ const style = (a: Area): maplibregl.StyleSpecification => {
 
 let map: maplibregl.Map;
 let terrain = true;
+function setTerrainButton(on: boolean) {
+  terrain = on;
+  $("terrain").setAttribute("aria-pressed", String(on));
+}
 async function show(a: Area) {
-  $("info").textContent = "読み込み中 / loading…";
+  $("panel").classList.add("loading");
+  $("info").textContent = "";
+  $("readout").hidden = $("error").hidden = true;
+  setTerrainButton(true);
+  for (const b of $("areas").children) b.setAttribute("aria-pressed", String((b as HTMLElement).dataset.id === a.id));
   const w = window as any;
   w.__ready = false;
   try {
@@ -68,35 +80,59 @@ async function show(a: Area) {
     });
     w.__map = map;
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
-    map.addControl(new maplibregl.ScaleControl(), "top-left");
     map.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution:
       "国土地理院 基盤地図情報(数値標高モデル)を加工して作成 / GSI DEM, processed · produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved" }), "bottom-right");
+    map.addControl(new maplibregl.ScaleControl(), "bottom-right"); // added after, so it sits above the attribution
     map.on("error", (e) => { (w.__log ??= []).push(String(e.error?.message ?? e)); });
     map.on("click", (e) => {
       const h = map.queryTerrainElevation(e.lngLat);
-      $("readout").textContent = `${e.lngLat.lat.toFixed(5)}, ${e.lngLat.lng.toFixed(5)}` + (h == null ? "" : `  ${h.toFixed(1)} m`);
+      $("readout").textContent = (h == null ? "" : `${h.toFixed(1)} m  ·  `) + `${e.lngLat.lat.toFixed(5)}, ${e.lngLat.lng.toFixed(5)}`;
+      $("readout").hidden = false;
     });
     map.once("idle", () => {
+      $("panel").classList.remove("loading");
       w.__ready = true; w.__idleMs = Math.round(performance.now() - t0);
       $("info").textContent = `${a.id}.equat ${(meta.bytes / 1e6).toFixed(1)} MB · ${(w.__idleMs / 1000).toFixed(1)} s` + (meta.warnings.length ? ` · ${meta.warnings.join("; ")}` : "");
     });
   } catch (err) {
-    $("info").textContent = `読み込めませんでした / could not load ${a.id}.equat: ${String(err)}`;
+    $("panel").classList.remove("loading");
+    $("error").textContent = t("読み込めませんでした", "Could not load") + ` ${a.id}.equat: ${String(err)}`;
+    $("error").hidden = false;
   }
 }
 
-const select = $("area") as HTMLSelectElement;
-for (const a of AREAS) select.add(new Option(`${a.ja} / ${a.en}`, a.id));
-const current = () => AREAS.find((a) => a.id === select.value) ?? AREAS[0];
-select.value = AREAS.some((a) => a.id === location.hash.slice(1)) ? location.hash.slice(1) : AREAS[0].id;
-select.onchange = () => { history.replaceState(null, "", `#${select.value}`); void show(current()); };
+let current = AREAS.find((a) => a.id === location.hash.slice(1)) ?? AREAS[0];
+for (const a of AREAS) {
+  const b = document.createElement("button");
+  b.dataset.id = a.id;
+  b.textContent = t(...a.tab);
+  b.title = t(a.ja, a.en);
+  b.onclick = () => {
+    if (a === current) return;
+    current = a;
+    history.replaceState(null, "", `#${a.id}`);
+    void show(a);
+  };
+  $("areas").append(b);
+}
 $("terrain").onclick = () => {
-  terrain = !terrain;
+  setTerrainButton(!terrain);
   map.setTerrain(terrain ? { source: "dem-terrain", exaggeration: 1 } : null);
-  if (!terrain) map.easeTo({ pitch: 0 });
+  map.easeTo({ pitch: terrain ? current.pitch : 0 });
 };
-$("status").textContent = APPROVAL_NUMBER
-  ? `測量法に基づく国土地理院長承認(使用)${APPROVAL_NUMBER} / Approved under the Survey Act: ${APPROVAL_NUMBER}`
-  : "準備中のサイトです。測量法に基づく使用承認は申請中です。/ Preparation site: Survey Act use approval applied for.";
+$("about").onclick = () => {
+  const open = $("more").hidden;
+  $("more").hidden = !open;
+  $("about").setAttribute("aria-expanded", String(open));
+};
+$("about").title = t("このサイトについて", "About");
+$("terrain").title = t("地形の立体表示", "3D terrain");
+$("lead").textContent = t(
+  "地理院の標高を、面積が等しいタイル(EqualTiles)に一度だけ再標本化した試作。範囲の外は粗いデータ(GLO-30)。地図をクリックすると標高。",
+  "A prototype: GSI elevation resampled once onto equal-area tiles (EqualTiles). Coarse GLO-30 outside each area. Click the map for a height.");
+// The approval wording is the Japanese legal one, whatever the language.
+const approved = APPROVAL_NUMBER && `測量法に基づく国土地理院長承認(使用)${APPROVAL_NUMBER}`;
+$("status").textContent = approved || t("使用承認 申請中", "Approval pending");
+$("approval").textContent = approved || t("準備中のサイトです。測量法に基づく使用承認は申請中です。", "Preparation site: approval to use the data under Japan's Survey Act has been applied for.");
 ($("repo") as HTMLAnchorElement).href = REPO_URL;
-void show(current());
+void show(current);

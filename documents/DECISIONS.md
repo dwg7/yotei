@@ -268,3 +268,9 @@ equat (`08b47a1`, hfu/equat#12) now sends `cache: "no-store"` from Chromium itse
 removed. Timed alternately against the public data, five loads each, median: yotei 3.1 s with either, chikyu 2.2 s,
 shiripa 2.4 s. Ours used fewer requests (19, 6, 10 against 30, 27, 24) thanks to the 1 MiB preload, but that did not
 show in the time. The same update makes `equat pack` take the bounds from its input when `--bbox` is not given.
+
+## Y25: Full-window map with one small panel (2026-12-23, Hidenori: the top bar was clumsy, fewer words)
+
+The header is gone. A floating panel holds the name, the Survey Act status as a badge (always visible), area tabs, a
+3D switch and an "i" button for the description, links and file size. Text shows in one language, the browser's
+(Japanese or English). The approval wording itself stays Japanese once a number is set. Data attribution is unchanged.

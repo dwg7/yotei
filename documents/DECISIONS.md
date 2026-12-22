@@ -282,3 +282,10 @@ On a wide screen the view was wider than the window, so the map could not move s
 window the picture comes from the coarse levels (GLO-30, Y21). Yotei stops at 141°E and 43°N (about 5 km east and
 9 km north of its window): it was built with one GLO-30 cell, and beyond those lines there is no value. Going further
 east needs the next cell and a rebuild and re-upload of `yotei.equat`.
+
+## Y27: The URL carries the view (2026-12-23, Hidenori: add a hash so a view can be reproduced; use maplibre-gl-scale-hash)
+
+`hfu/maplibre-gl-scale-hash` at `4d44804` (CC0). The area follows from the position, so the URL holds the view only;
+`#shiripa` and the like still work. Straight-down views are written as a scale (`#S25000/lat/lon`), tilted views as a
+zoom (`#zoom/lat/lon/bearing/pitch`): in scale mode a tilted view over terrain reopened 0.2 to 0.25 zoom levels off
+(tested in headless Chrome), in zoom mode it reopened exactly.

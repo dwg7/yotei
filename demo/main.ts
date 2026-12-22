@@ -2,6 +2,7 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Protocol, EqualTilesArchive } from "../work/ext/plugin/build/index.js";
 import { open } from "@equat/reader";
+import { attachScaleHash } from "../work/ext/scale-hash/src/index";
 import { APPROVAL_NUMBER, DATA_BASE, AREAS, REPO_URL, type Area } from "./config";
 
 maplibregl.setWorkerUrl(new URL("maplibre-gl-worker.mjs", location.href).href);
@@ -56,12 +57,20 @@ const style = (a: Area): maplibregl.StyleSpecification => {
   };
 };
 
-let map: maplibregl.Map;
+let map: maplibregl.Map | undefined;
 let terrain = true;
 function setTerrainButton(on: boolean) {
   terrain = on;
   $("terrain").setAttribute("aria-pressed", String(on));
 }
+// The URL carries the view alone (maplibre-gl-scale-hash); the area follows from the
+// position. "#shiripa" and the like, the form used before, still open their area.
+function areaOfHash(): Area | undefined {
+  const [first, lat, lon] = location.hash.slice(1).split("/");
+  if (lon === undefined) return AREAS.find((a) => a.id === first);
+  return AREAS.find(({ view: [w, s, e, n] }) => +lon >= w && +lon <= e && +lat >= s && +lat <= n);
+}
+
 async function show(a: Area) {
   $("panel").classList.add("loading");
   $("info").textContent = "";
@@ -75,11 +84,19 @@ async function show(a: Area) {
     const [west, south, east, north] = a.view;
     const meta = await register(a);
     map?.remove();
+    map = undefined;
+    // the old form (or nothing) is no view: drop it, so the new map starts from the area's own camera
+    if (!location.hash.includes("/")) history.replaceState(null, "", location.pathname + location.search);
     map = new maplibregl.Map({
       container: "map", style: style(a), center: a.center, zoom: a.zoom, pitch: a.pitch, bearing: a.bearing, maxPitch: 85,
       maxBounds: [[west, south], [east, north]], attributionControl: false,
     });
     w.__map = map;
+    // Seen from straight above, the URL carries a scale (#S25000/...). Tilted over terrain the scale at the screen centre
+    // depends on the height there and did not reopen the same view, so a tilted view is written with its zoom.
+    const tilted = location.hash.includes("/") ? Number(location.hash.split("/")[4] ?? 0) > 0 : a.pitch > 0;
+    const view = attachScaleHash(map, { mode: tilted ? "zoom" : "scale" });
+    map.on("moveend", () => view.setMode(map!.getPitch() > 0.5 ? "zoom" : "scale"));
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
     map.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution:
       "国土地理院 基盤地図情報(数値標高モデル)を加工して作成 / GSI DEM, processed · produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved" }), "bottom-right");
@@ -92,6 +109,7 @@ async function show(a: Area) {
     });
     map.once("idle", () => {
       $("panel").classList.remove("loading");
+      if (!location.hash) map?.fire("moveend"); // write the first view into the URL
       w.__ready = true; w.__idleMs = Math.round(performance.now() - t0);
       $("info").textContent = `${a.id}.equat ${(meta.bytes / 1e6).toFixed(1)} MB · ${(w.__idleMs / 1000).toFixed(1)} s` + (meta.warnings.length ? ` · ${meta.warnings.join("; ")}` : "");
     });
@@ -102,7 +120,7 @@ async function show(a: Area) {
   }
 }
 
-let current = AREAS.find((a) => a.id === location.hash.slice(1)) ?? AREAS[0];
+let current = areaOfHash() ?? AREAS[0];
 for (const a of AREAS) {
   const b = document.createElement("button");
   b.dataset.id = a.id;
@@ -111,13 +129,14 @@ for (const a of AREAS) {
   b.onclick = () => {
     if (a === current) return;
     current = a;
-    history.replaceState(null, "", `#${a.id}`);
+    history.replaceState(null, "", location.pathname + location.search);
     void show(a);
   };
   $("areas").append(b);
 }
 $("terrain").onclick = () => {
   setTerrainButton(!terrain);
+  if (!map) return;
   map.setTerrain(terrain ? { source: "dem-terrain", exaggeration: 1 } : null);
   map.easeTo({ pitch: terrain ? current.pitch : 0 });
 };
@@ -136,4 +155,14 @@ const approved = APPROVAL_NUMBER && `測量法に基づく国土地理院長承�
 $("status").textContent = approved || t("使用承認 申請中", "Approval pending");
 $("approval").textContent = approved || t("準備中のサイトです。測量法に基づく使用承認は申請中です。", "Preparation site: approval to use the data under Japan's Survey Act has been applied for.");
 ($("repo") as HTMLAnchorElement).href = REPO_URL;
+// Added before any map attaches its own listener: removing the map here keeps the old one from pulling a view of
+// another area back inside its own limits.
+addEventListener("hashchange", () => {
+  const a = areaOfHash();
+  if (!a || a === current) return;
+  map?.remove();
+  map = undefined;
+  current = a;
+  void show(a);
+});
 void show(current);

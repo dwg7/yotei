@@ -2,6 +2,7 @@
 # out/face1.pmtiles + out/index.json. Per level it reports the coding error against the float grid (C4) and the bytes.
 # Also writes work/hpxd/{k}/{ix}_{iy}.bin (stored tile) and work/dec/{k}/{ix}_{iy}.f32 (+ .v mask) for the decoder check.
 # Run: /opt/homebrew/bin/python3 -I tools/build_bundle.py --levels "5-8:1,9-13:4" [--tol 0] [--workers 4] [--out out]
+import sys
 import argparse, importlib.util, json, os, time
 import numpy as np
 
@@ -59,6 +60,9 @@ def job(a):
     return k, ix, iy, (len(stored), float((e ** 2).sum()), float(np.abs(e).max()), int(ok.sum()))
 
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import editions  # noqa: E402
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--levels", default="5-8:1,9-13:4"); ap.add_argument("--tol", type=int, default=0)
@@ -88,6 +92,7 @@ if __name__ == "__main__":
         for f in os.listdir(d):
             ix, iy = map(int, f[:-4].split("_")); tiles[(k, ix, iy)] = open(os.path.join(d, f), "rb").read()
     inv = json.load(open(P["inventory"]))
+    ed = editions.of(inv)
     w = inv["window_lonlat"]
     area = os.environ.get("YOTEI_AREA", "yotei")
     title = {"yotei": "Mt. Yotei", "chikyu": "Cape Chikyu, Muroran", "shiripa": "Mt. Shiripa, Yoichi"}.get(area, area)
@@ -101,6 +106,7 @@ if __name__ == "__main__":
     index = {"made": time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime()), "lat": "authalic", "ellipsoid": "GRS80",
              "source": f"Project Yotei ({title}) from GSI Fundamental Geospatial Data DEM (1 m, 5 m, 10 m) and Copernicus GLO-30 (sea), resampled once onto HEALPix cells",
              "attribution": ATTRIBUTION,
+             "editions": ed,
              "kind": "raster-dem", "format": "hpxd", "encoding": "hpxd-v2", "width": W,
              "minOrder": ROOT_ORDER, "maxOrder": a.only_up_to, "rootOrder": ROOT_ORDER, "tol": a.tol,
              "levels": {str(k): {"div": s["div"], "tol": s["tol"], "tiles": s["tiles"], "bytes": s["bytes"]} for k, s in stats.items()},

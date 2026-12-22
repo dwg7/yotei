@@ -7,7 +7,7 @@ root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import importlib.util as _iu
 _sp = _iu.spec_from_file_location("site_", os.path.join(root, "tools", "site.py")); _site = _iu.module_from_spec(_sp); _sp.loader.exec_module(_site)
 P = _site.paths(root)
-SRC = "/Volumes/Migrate-2025-04/github/hfu-mapterhorn/pipelines/source-store"
+SRC = os.environ.get("YOTEI_SOURCE_STORE", "/Volumes/Migrate-2025-04/github/hfu-mapterhorn/pipelines/source-store")
 inv = json.load(open(P["inventory"]))["sources"]
 
 def md5(path):

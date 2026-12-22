@@ -7,7 +7,8 @@ root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 spec = importlib.util.spec_from_file_location("eqhealpix", os.path.join(root, "tools", "eqhealpix.py"))
 eq = importlib.util.module_from_spec(spec); spec.loader.exec_module(eq)
 
-SRC = "/Volumes/Migrate-2025-04/github/hfu-mapterhorn/pipelines/source-store"   # read-only
+# the folder of source tiers ({tier}/bounds.csv and GeoTIFFs); read only. Point it at new editions to rebuild from them.
+SRC = os.environ.get("YOTEI_SOURCE_STORE", "/Volumes/Migrate-2025-04/github/hfu-mapterhorn/pipelines/source-store" )
 SUMMIT = tuple(map(float, os.environ.get("YOTEI_CENTER", "140.8114,42.8253").split(",")))   # lon, lat; default Mt. Yotei
 HALF_KM = float(os.environ.get("YOTEI_HALF_KM", "10"))
 ORDER, W = 13, 512

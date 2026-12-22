@@ -21,3 +21,17 @@ To look at the site before publishing, serve `docs/` and `dist/` over HTTP with 
 `index.html?data=<URL of dist/, ending in />` (`node tools/serve_docs.mjs` does both on 127.0.0.1:8789).
 
 The approval number goes into `demo/config.ts` (`APPROVAL_NUMBER`) and into `README.md`; rebuild and push.
+
+## Rebuilding from new editions
+
+The Survey Act application says the data is obtained again, in its latest editions, after approval. The chain:
+
+1. A person signs in to GSI's download service and fetches the parts (there is no bulk or change-list API).
+2. [japan-geotiff-dem](https://github.com/optgeo/japan-geotiff-dem) converts them to GeoTIFF.
+3. The source folder used here is brought up to date with them (the bridge does this for its own store).
+4. `/opt/homebrew/bin/python3 -I tools/editions.py <source folder> < /dev/null` shows which files of each area have a
+   newer edition.
+5. `tools/make_area.sh`, with `YOTEI_SOURCE_STORE=<source folder>` if it is not the default. It selects files through
+   each tier's `bounds.csv`, so the folder needs that file too.
+
+Each `.equat` records the editions it was made from in its metadata (`editions`).

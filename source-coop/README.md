@@ -8,12 +8,13 @@ Norder 5 to 13 (finest about 1.55 m), 512 x 512 per tile, `hpxd` version 2.
 
 | file | area | bytes | SHA-256 |
 |---|---|---|---|
-| `yotei.equat` | Mt. Yotei, about 20 km square (inland) | 45,003,396 | `e6d9125de3dd5b12b349b4028014532dec1a05dce5b1a629bae79a0a308ceec0` |
-| `chikyu.equat` | Cape Chikyu, Muroran, about 7 km square (coast) | 2,135,285 | `48afdc8a98799db28893232b07a2dcd4d3e0702ea5a704eaf828ba6722a3c2c6` |
-| `shiripa.equat` | Mt. Shiripa, Yoichi, about 7 km square (coast) | 5,656,522 | `2a3cd2812fd7a1a7f73dda9481706eb4d287cf292de002779bae3b54303255e2` |
+| `yotei.equat` | Mt. Yotei, about 20 km square (inland) | 45,003,459 | `7f184c5c10a5dd843b301f72457efe84cc27f1b533fc39f54516e690e6b284f3` |
+| `chikyu.equat` | Cape Chikyu, Muroran, about 7 km square (coast) | 2,135,362 | `ae5bb6df497ce4034a3da60329a62e2726842035928e3597ba058d6b8388f7c3` |
+| `shiripa.equat` | Mt. Shiripa, Yoichi, about 7 km square (coast) | 5,656,582 | `4ed3cf05f83633234ebd9361e7523d4aa0df43022d95346e88123dbc0a5b1e9a` |
 
 Format: [`.equat`](https://github.com/hfu/equat) (version 0.1 draft), one file per area, read with HTTP Range requests.
-The same area is overwritten when rebuilt; a different area gets a new name.
+The same area is overwritten when rebuilt; a different area gets a new name. The metadata of each file lists the
+editions of the source files it was made from (`editions`).
 
 Code, documents and known limits: <https://github.com/dwg7/yotei>. Demo: <https://dwg7.unopengis.org/yotei/>.
 

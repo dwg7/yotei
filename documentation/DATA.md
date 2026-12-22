@@ -3,8 +3,9 @@
 ## State
 
 Preparation. Survey Act Article 30 use approval: application filed 2026-12-22, pending. The application says the data
-is obtained, in its latest editions, after approval. As of 2026-12-23 no new editions have been announced by GSI, so
-the editions held, from which these files are made, are the latest (Y19). They are rebuilt when newer editions appear.
+is obtained, in its latest editions, after approval. As of 2026-12-23 no update has been announced by GSI, so the
+editions held, from which these files are made, are the latest. This is checked again right after approval (BUILD.md);
+an update published before then is taken in first.
 
 ## Sources
 

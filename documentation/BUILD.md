@@ -22,6 +22,14 @@ To look at the site before publishing, serve `docs/` and `dist/` over HTTP with 
 
 The approval number goes into `demo/config.ts` (`APPROVAL_NUMBER`) and into `README.md`; rebuild and push.
 
+## When the approval arrives
+
+1. Check whether GSI has published newer editions of DEM1A, DEM5 or DEM10 for the areas (a person, on GSI's site).
+2. If not: record the date of the check in DATA.md; the published files are the latest.
+3. If so: rebuild as below and upload (`sh tools/upload.sh`).
+4. Put the approval number in `demo/config.ts` and `README.md`, update the status lines there and in
+   `source-coop/README.md`, run `node tools/build_docs.mjs`, commit and push.
+
 ## Rebuilding from new editions
 
 Needed when GSI announces new editions (none as of 2026-12-23, see DECISIONS.md Y19). The chain:

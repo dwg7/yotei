@@ -35,3 +35,5 @@ Needed when GSI announces new editions (none as of 2026-12-23, see DECISIONS.md 
    each tier's `bounds.csv`, so the folder needs that file too.
 
 Each `.equat` records the editions it was made from in its metadata (`editions`).
+
+To publish: `sh tools/upload.sh` in a shell where `source-coop login` was done.

@@ -24,7 +24,7 @@ The approval number goes into `demo/config.ts` (`APPROVAL_NUMBER`) and into `REA
 
 ## Rebuilding from new editions
 
-The Survey Act application says the data is obtained again, in its latest editions, after approval. The chain:
+Needed when GSI announces new editions (none as of 2026-12-23, see DECISIONS.md Y19). The chain:
 
 1. A person signs in to GSI's download service and fetches the parts (there is no bulk or change-list API).
 2. [japan-geotiff-dem](https://github.com/optgeo/japan-geotiff-dem) converts them to GeoTIFF.

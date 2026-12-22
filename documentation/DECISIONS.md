@@ -219,3 +219,9 @@ Asked through Hidenori. The folder stays `documentation/` (Hidenori's instructio
 `source-coop/README.md`); the pinned commits in the README; a scan of the tree before the first push; `docs/` as the
 only published folder of the site. Attribution carries both the source and the statement that the data is processed,
 on the site and in each file.
+
+## Y19: The data in hand is the latest edition (2026-12-23, Hidenori)
+
+GSI's download is manual, and no update information has come from GSI. The data already held is therefore the latest
+edition, and the official build does not need to wait for a new download. Refines the sentence in Y14 about data
+obtained again after approval: that is done when GSI publishes newer editions, with the chain in BUILD.md.

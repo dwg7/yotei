@@ -300,6 +300,9 @@ Why: measured with `tools/check_steps.py` on the published Shiripa file, the til
 the source (median 0.00 m, p95 at most 0.11 m), while outside them they stood 6 to 9 m higher in the median (p95 17 to
 19 m): GLO-30 includes the forest canopy. That was the jagged line at the edge of the finest tiles.
 
+After the Chikyu and Yotei rebuild (same check): median 0.00 m at every level, inside and in the margin; p95 at most 0.15 m
+(Chikyu) and 0.09 m (Yotei).
+
 ## Y29: Larger areas, and what else changed with them (2026-12-23, Hidenori: "enlarge and rebuild Yotei, Shiripa and Chikyu")
 
 - Windows: Yotei 30 km square (was 20), Chikyu and Shiripa 13 km square (were 7). The Shiripa window was centred too

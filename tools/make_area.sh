@@ -24,6 +24,8 @@ YOTEI_SITE=${SITE}_F10 YOTEI_SEA=inputs_$SITE/jpnationalsea run $PY -I tools/fil
 YOTEI_SITE=${SITE}_F10 YOTEI_AREA=$AREA run $PY -I tools/build_bundle.py --workers 4
 mkdir -p dist
 E=work/ext/equat/packages/writer/dist/cli.js
-node $E pack out_${SITE}_F10 -o dist/$AREA.equat
+# the header's bounds are those of the data window (without --bbox they are the whole world)
+BBOX=$($PY -I -c 'import json,sys; print(",".join(str(round(v,6)) for v in json.load(open(sys.argv[1]))["window_lonlat"]))' work_$SITE/inventory.json < /dev/null)
+node $E pack out_${SITE}_F10 -o dist/$AREA.equat --bbox "$BBOX"
 node $E verify dist/$AREA.equat --against out_${SITE}_F10
 cp work_$SITE/inventory.json documents/reports/${AREA}_inventory.json   # the record of what this area was made from

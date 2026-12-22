@@ -1,0 +1,17 @@
+/* Look follows dwg7/dorayaki docs/ (dark, warm accent), as hfu/equat does. */
+:root { color-scheme: dark; font: 14px/1.45 system-ui, sans-serif; }
+html, body { margin: 0; height: 100%; color: #eef0ea; background: #141917; }
+body { display: flex; flex-direction: column; }
+header { padding: 8px 14px; border-bottom: 1px solid #ffffff1c; }
+header p { margin: 3px 0; color: #cfd5cd; }
+header b { color: #f0c27f; }
+header .status { color: #f0c27f; }
+header .credit { font-size: 12px; color: #98a39a; }
+a { color: #f0c27f; }
+code { color: #eab969; }
+select, button { font: inherit; color: #eef0ea; background: #222a26; border: 1px solid #ffffff33; border-radius: 6px; padding: 2px 8px; }
+button { cursor: pointer; }
+#wrap { position: relative; flex: 1; min-height: 0; }
+#map { position: absolute; inset: 0; }
+.maplibregl-ctrl-attrib { color: #222; font-size: 11px; }
+.maplibregl-ctrl-attrib a { color: #234; }

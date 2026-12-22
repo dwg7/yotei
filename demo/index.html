@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Yotei — 北海道の標高を EqualTiles で / Hokkaido elevation on EqualTiles</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+  <p><b>Yotei</b> — 国土地理院の標高データを、面積が等しいタイル(EqualTiles)に一度だけ再標本化した試作です。/ GSI elevation resampled once onto equal-area EqualTiles. <a id="repo">code &amp; documents</a></p>
+  <p id="status" class="status"></p>
+  <p><select id="area"></select> <button id="terrain">3D on/off</button> <span id="info"></span> <code id="readout"></code></p>
+  <p class="credit">範囲の外は 0 m になります。クリックで標高を表示。/ Outside the area the height is 0 m; click to read a height. Drawn with MapLibre GL JS and maplibre-gl-equaltiles (CC0, yuiseki); files are <code>.equat</code> (hfu/equat) on Source Cooperative.</p>
+</header>
+<div id="wrap"><div id="map"></div></div>
+<script type="module">/*JS*/</script>
+</body>
+</html>

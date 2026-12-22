@@ -1,0 +1,24 @@
+#!/bin/sh
+# Builds one area from the GSI source GeoTIFFs to one verified .equat file (dist/<area>.equat):
+#   list source files -> copy them -> resample (per tier) -> seam step (Y13, Y15) -> pyramid -> hpxd bundle -> .equat
+# Usage: sh tools/make_area.sh <area> <lon,lat> <half width km>
+#   sh tools/make_area.sh yotei   140.8114,42.8253 10
+#   sh tools/make_area.sh chikyu  140.9830,42.3130 3.5
+#   sh tools/make_area.sh shiripa 140.7250,43.2200 3.5
+# Needs: GDAL Python (Homebrew), .venv with scipy (see CLAUDE.md), and equat built in work/ext/equat (tools/fetch_ext.sh).
+set -eu
+cd "$(dirname "$0")/.."
+AREA=$1; CENTER=$2; HALF=$3
+PY=/opt/homebrew/bin/python3
+SITE=final_$AREA
+run() { nice -n 10 "$@" < /dev/null; }
+YOTEI_SITE=$SITE YOTEI_CENTER=$CENTER YOTEI_HALF_KM=$HALF run $PY -I tools/pilot_inventory.py
+YOTEI_SITE=$SITE run $PY -I tools/copy_inputs.py
+YOTEI_SITE=$SITE run $PY -I tools/resample.py --workers 4 --layers --out work_$SITE/n13L
+YOTEI_SITE=$SITE run .venv/bin/python -I tools/blend.py
+YOTEI_SITE=${SITE}_F10 YOTEI_MINCHILD=1 run $PY -I tools/pyramid.py
+YOTEI_SITE=${SITE}_F10 YOTEI_AREA=$AREA run $PY -I tools/build_bundle.py --workers 4
+mkdir -p dist
+E=work/ext/equat/packages/writer/dist/cli.js
+node $E pack out_${SITE}_F10 -o dist/$AREA.equat
+node $E verify dist/$AREA.equat --against out_${SITE}_F10

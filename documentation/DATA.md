@@ -1,0 +1,34 @@
+# The data
+
+## State
+
+Preparation. Survey Act Article 30 use approval: application filed 2026-12-22, pending. The application says the data
+is obtained again, in its latest editions, after approval; the files here are made from the editions held before that
+and are to be rebuilt then.
+
+## Sources
+
+In priority order (a pixel takes the first that has data):
+
+1. GSI Fundamental Geospatial Data DEM1A (1 m)
+2. DEM5A, DEM5B, DEM5C (5 m)
+3. DEM10A, DEM10B (10 m)
+4. Copernicus GLO-30, where no GSI tier has data (sea)
+
+The GSI files are read as the GeoTIFFs published in `smartmaps/japan-geotiff-dem` on Source Cooperative.
+
+## Processing
+
+- One resampling from the source grid to HEALPix NESTED cells on the authalic sphere of GRS80, Norder 13.
+- Seam rule between tiers: the coarser side is shifted towards the finer one, by at most 10 m, fading over about 100 m;
+  10 m data is not used within about 100 m of both the sea and 1 m or 5 m data.
+- Coarser levels: mean of the valid children, down to Norder 5.
+- `hpxd` version 2, lossless against the rounded values.
+
+## Known limits
+
+- Where source tiers disagree by more than 10 m, mostly sea cliffs, a step remains. The acceptance criterion C9e is
+  not met there (see reports/blend.md).
+- Small rocks or land that only the 10 m data has, next to finer data, are absent.
+- The sea is GLO-30 (about 30 m).
+- Outside an area the demo shows 0 m, so the edge of an area on land looks like a wall.

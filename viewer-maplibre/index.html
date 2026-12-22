@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- Project Yotei, MapLibre viewer for the pilot bundle (CC0 planned, Y8). Uses maplibre-gl-equaltiles (CC0) as a
+     protocol handler: the EqualTiles elevation bundle becomes a raster-dem source for hillshade and 3D terrain.
+     Query: ?ml=6.11.1 (MapLibre version folder), &lng=&lat=&z=&pitch=&bearing=&bundle=<url> (default: this server's /bundle), &demurl=<TileJSON of a Terrarium raster-dem> to compare. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Yotei pilot</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html, body, #map { margin: 0; height: 100%; } #info { position: absolute; left: 8px; bottom: 8px; background: #fffc; font: 12px monospace; padding: 4px 6px; }</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="info">loading</div>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const ver = q.get('ml') ?? '6.11.1';
+const bundle = q.get('bundle') ?? `${location.origin}/bundle`;
+const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `/ml/${ver}/maplibre-gl.css`; document.head.appendChild(css);
+
+window.__log = [];
+const note = (kind, text) => window.__log.push({ kind, text: String(text).slice(0, 400) });
+addEventListener('error', (e) => note('window.error', e.message));
+addEventListener('unhandledrejection', (e) => note('unhandledrejection', e.reason?.message ?? e.reason));
+
+const ml = await import(`/ml/${ver}/maplibre-gl.mjs`);
+const { Protocol } = await import('/plugin/index.js');
+const protocol = new Protocol(q.has('demorderoffset') ? { dem: { orderOffset: Number(q.get('demorderoffset')) } } : {});   // ?demorderoffset=0: one order finer than the default
+ml.addProtocol('equaltiles', protocol.tile);
+
+const dem = q.get('demurl') ?? `equaltiles://${bundle}`;   // ?demurl= a plain Terrarium TileJSON (e.g. the bridge) for comparison
+const map = new ml.Map({
+  container: 'map',
+  center: [Number(q.get('lng') ?? 140.8115), Number(q.get('lat') ?? 42.8266)],
+  zoom: Number(q.get('z') ?? 13), pitch: Number(q.get('pitch') ?? 60), bearing: Number(q.get('bearing') ?? 20), maxPitch: 85,
+  style: {
+    version: 8,
+    sources: {
+      dem: { type: 'raster-dem', url: dem, tileSize: 512, encoding: 'terrarium' },
+      'dem-terrain': { type: 'raster-dem', url: dem, tileSize: 512, encoding: 'terrarium' },
+    },
+    layers: [
+      { id: 'bg', type: 'background', paint: { 'background-color': '#e8e4d8' } },
+      { id: 'hillshade', type: 'hillshade', source: 'dem', paint: { 'hillshade-exaggeration': 0.6, 'hillshade-shadow-color': '#4a4a5e', 'hillshade-highlight-color': '#ffffff' } },
+    ],
+    terrain: { source: 'dem-terrain', exaggeration: 1 },
+  },
+});
+map.on('error', (e) => note('map.error', e.error?.message ?? e.message ?? e));
+map.addControl(new ml.NavigationControl({ visualizePitch: true }));
+window.__map = map;
+window.__ml = ml.version ?? ver;
+window.__ready = false;
+let t0 = performance.now(), first = null;
+map.on('sourcedata', (e) => { if (e.sourceId === 'dem-terrain' && e.isSourceLoaded && first === null) first = Math.round(performance.now() - t0); });
+map.once('idle', () => {
+  window.__firstTerrainMs = first;
+  window.__idleMs = Math.round(performance.now() - t0);
+  window.__ready = true;
+  document.getElementById('info').textContent = `MapLibre ${window.__ml}; first terrain tile ${first} ms; idle ${window.__idleMs} ms`;
+});
+</script>
+</body>
+</html>

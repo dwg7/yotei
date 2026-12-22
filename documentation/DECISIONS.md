@@ -1,0 +1,221 @@
+# DECISIONS
+
+Numbered, append-only. A decision that changes later gets a new entry that refers to the old one.
+
+## Y1: Independent repository and agent (2026-12-22, decided with Hidenori)
+
+Yotei is its own repository with its own agent session, CLAUDE.md, PLAN.md and memory. It is not a
+subagent of the mapterhorn-japan-bridge session and not a branch of `hfu/mapterhorn`.
+
+Why: the bridge repo holds no code, `hfu/mapterhorn` is kept close to upstream (bug fixes only), and
+upstream mapterhorn is built on Web Mercator. The bridge project's own lessons (a fresh session per
+generation, D156 machine mix-ups) say not to run two plans in one session.
+
+Code is reused by reading it, or copying it with attribution, from `hfu/mapterhorn`; not by editing it.
+
+## Y2: Work on gsi2024-5, inputs snapshotted (2026-12-22)
+
+The repo location was approved by Hidenori on 2026-12-22. The snapshot copy below is a plan, not yet
+done, and needs its own go-ahead.
+
+This repo and all work files live on `/Volumes/gsi2024-5/yotei`. `source-store` on
+Migrate-2025-04 is read-only for Yotei. Before any real run, copy the Hokkaido input files (about
+80 GB) and the manifest (name, size, md5) to gsi2024-5, so that 2go's downloads cannot change the
+inputs mid-run. 2go has priority for CPU and memory.
+
+## Y3: Target output format is `hpxd` (2026-12-22, Hidenori's preference)
+
+Aim: a bundle readable by maplibre-gl-equaltiles and by ortho-earth. Terrarium WebP stays an optional
+second output for comparison with the bridge. Open consequences, tracked as S1/S2 in PLAN.md:
+the format is lossy and has moved from version 1 to 4 within weeks; a compatible encoder is needed
+(and its licence); the plugin's decoder version may lag; the quantisation (`tol`, unit) has to be
+chosen against the accuracy criteria.
+
+## Y4: Finest level Norder 13, proposed, not yet decided
+
+Pixels must not be finer than the source (about 1.06 m): Norder 13 is 1.55 m, Norder 14 is 0.78 m.
+Decide after S4 (pilot).
+
+## Y5: Language (2026-12-22)
+
+Chat with Hidenori is Japanese. Everything in this repository is English, because the EqualTiles and
+plugin authors and Mapterhorn upstream may read it. One language per document.
+
+## Y6: Level structure, a hypothesis: 5, 7, 9, 11, 13 with root 5 (2026-12-22, Hidenori)
+
+Status: hypothesis, to be tested in S2 and S4, then confirmed or changed here.
+
+**Update, 2026-12-22 (later, approved by Hidenori): levels 0, 1 and 3 are dropped; the bundle is
+5, 7, 9, 11, 13 and `rootOrder` is 5** (level 5 stands alone, about 400 m pixels, a handful of tiles
+over Hokkaido; levels 7 to 13 are predicted with `gap` = 2). Reasons: tiles at 0 to 3 are 1000 km or
+more wide with Hokkaido a small part, they only serve world-scale views (the job of `dem-world`), and
+dropping them loses almost nothing. Level 5 is kept because a root at 7 (100 m pixels) would leave the
+bundle flat (0 m) for views coarser than about Mercator zoom 9; a root at 5 reaches about zoom 7.
+Open: whether the v4 reference decoder accepts `rootOrder` other than 1 (S2), and whether the plugin
+accepts `gap` = 2 at all: the plugin copy read on 2026-12-22 predicts from the parent one level up (S1).
+The text below was written for 0, 1, 3, 5, 7, 9, 11, 13 and is kept as the record of the first idea.
+
+- Keep the sparse levels of `dem-world` (it stores 0, 1, 3, 5, 7, 9) and add 11 and 13. Levels 0 and 1
+  stand alone; from 3 on each tile is predicted from the tile two levels above (`gap` = 2).
+- The bundle is **self-contained and made from our own data**: every level, also the coarse ones, is
+  derived from the Hokkaido source resampled once. It does not lean on `dem-world` for any ancestor.
+  Because HEALPix cells are nested and of equal area, a parent pixel is the mean of its four children,
+  so the coarse levels follow from the finest one without a second resampling of the source.
+- A reader asks for a tile and all its ancestors, so the chain 0, 1, 3, ... must be complete over
+  Hokkaido. Levels 0 to 5 hold few tiles (a tile at Norder 5 is about 200 km wide); most pixels in them
+  are invalid ("no data here").
+
+Consequences to check:
+
+1. Levels in between (2, 4, ..., 12) are not stored. A reader stretches the nearest coarser one, so a
+   view that wants Norder 12 (3.1 m) gets Norder 11 (6.2 m) stretched. Is that acceptable, or do we
+   add level 12? Costs: tiles at 13 about 125,000, at 11 about 8,000 (all levels together would be
+   about 167,000 tiles, the sparse set about 134,000).
+2. Level 13 is predicted from level 11 (a 4x stretch), a worse predictor than from level 12. Bytes per
+   tile will be higher than with `gap` = 1. S2 measures both.
+3. Prediction runs on decoded ancestors (closed loop), so the encoder must decode as it goes for the
+   error to stay within `tol`.
+4. Coarse levels over Hokkaido only: the pixels outside it are invalid. How a reader treats "invalid"
+   next to `dem-world` (fall through, or "no land") is part of S6.
+5. Sea: invalid (no land) or 0 m? The bridge uses 0 m. Open, to be compared in S4 (see Y7).
+
+## Y7: Sea handling, to be compared in S4 (2026-12-22, Hidenori)
+
+Hidenori would like sea to be "invalid" if the viewer still draws it, to be rid of the "wall" (D113,
+D174, D182), which is a MapLibre effect of missing DEM tiles next to present ones.
+
+What the plugin code read on 2026-12-22 does (not run yet): MapLibre never sees invalid pixels or
+missing tiles, because the plugin builds every Mercator tile itself; where nothing exists it writes 0 m.
+An invalid pixel below the root is filled with the smooth stretched value of its ancestor; at the root it
+becomes 0 m. So "invalid" means "continue the coarser surface", not "hole". Expected consequence, a
+hypothesis: next to a high coast, invalid sea pixels slope away from the land value (a ramp, not a
+vertical wall). Alternative: sea near the coast as valid 0 m, only far offshore invalid.
+
+S4 compares A (all sea invalid) and B (near-coast sea valid 0 m, far sea invalid) on a high-cliff coast
+near Yotei, and S1 checks that the wall of D182 (near Takeshima, with `dem-world` as stand-in) does not
+appear. Decide here after that.
+
+## Y8: Licensing line and `hpxd` version (2026-12-22, Hidenori)
+
+- **Yotei code is CC0 (planned; no LICENSE file yet).** Nothing from ortho-earth (GPL-3.0-or-later) is
+  copied, translated or vendored into this repository. Its reference decoder `healpixdemdiff.ts` may be
+  run locally from an external, git-ignored checkout as a test oracle; it is not distributed.
+- **Yotei writes `hpxd` v2** for now. The v1/v2 format is fully described by the CC0 code of
+  `yuiseki/maplibre-gl-equaltiles` (`src/dem.ts`), which may be read and reused. Same line as the plugin.
+  Consequence: all levels, `gap` = 1, so Y6's sparse levels are not testable until v3/v4. v3/v4 will be
+  considered when a CC0 or MIT licensed encoder or written specification is available.
+- **Update 2026-12-22 (Hidenori): the ortho-earth viewer is on hold.** Only the MapLibre viewer is built for now;
+  the paragraph below about `viewer-ortho/` describes how it would be done when it is resumed.
+  Reason: if the MapLibre viewer shows the tiles well enough, there is no pressing need for a second
+  viewer, and keeping the licensing arrangements simple is worth more than having both. We can come back
+  to it later, if there is a reason to.
+- Viewers: `viewer-maplibre/` (CC0, uses the CC0 plugin) first; `viewer-ortho/` later, in its own
+  directory or repository under GPL-3.0-or-later, because a page that embeds ortho-earth is distribution
+  of a combined work. The builder and the tiles never import ortho-earth.
+- Open: whether ortho-earth reads v2 bundles (not tried; on hold); whether the plugin keeps reading v1/v2.
+
+## Y9: Survey Act approval (2026-12-22, Hidenori)
+
+The tiles are derived from GSI data (Fundamental Geospatial Data DEM). An application for use approval under
+Article 30 of the Survey Act was filed on 2026-12-22 (product name `yotei`, whole country, DEM 1 m, 5 m and 10 m)
+and is pending. A CC0 declaration covers copyright only and does not remove the conditions that come with the data.
+The approval number will be shown on the site and in the README.
+
+## Y10: Ellipsoid GRS80 (2026-12-22, Hidenori)
+
+Yotei bundles are made on **GRS80** and `index.json` says `"ellipsoid": "GRS80"` (with `"lat": "authalic"`).
+GRS80 is the ellipsoid of Japan's legal geodetic datum (JGD2011, and JGD2024 under the EPSG code 6668
+that the source files carry), so the source latitudes are used as they are. SPEC section 2 allows it and
+says that GRS80 and WGS84 bundles may be mixed: the authalic latitudes differ by at most 1.1e-11 rad
+(measured in extended precision: 1.0996e-11 rad, 0.070 mm, at 45.05 N). `tools/eqhealpix.py` uses
+GRS80 by default; WGS84 stays available for comparison. Closes S5 (the declaration part).
+
+## Y11: Coastal pilots, C9 frozen, pyramid rule at the coast (2026-12-22, Hidenori)
+
+Two coastal pilot sites, `chikyu` (Cape Chikyu, Muroran) and `shiripa` (Mt. Shiripa, Yoichi), each built in three
+sea variants (S as the bridge, A sea invalid, B near-coast sea valid 0 m; Y7). The criteria C9a to C9f in PLAN.md
+section 4 were written after the bundles were built and before any C9 number was computed, and are frozen as git
+tag `criteria-v2` (what had been looked at beforehand is stated there). The numbers of `criteria-v1` are unchanged.
+For these sites a parent pixel of the pyramid is valid when at least 1 of its 4 children is valid
+(`YOTEI_MINCHILD=1`; the Yotei pilot used 2). Reason: with 2, a coastline loses about half a pixel per level, which
+at Norder 5 is 200 m of land, and the sea-variant comparison would measure that erosion. The cost is that a coastal
+parent pixel can be an average of land and invalid sea (valid children only), which is what C9b watches. If the
+rule is kept for Hokkaido, the Yotei pilot should be rebuilt with it and compared (open).
+
+## Y12: The sea is the `sea` tier as it is (variant S) (2026-12-22, Hidenori)
+
+Yotei bundles carry the GLO-30 `sea` tier where no GSI tier has data, as the bridge does; the sea is not made
+invalid. Evidence: `reports/C9.md` (criteria-v2). Variant A (sea invalid) leaves mounds of up to 31 to 50 m in the
+sea, because the plugin fills invalid pixels from a stretched coarser tile; variant B (near-coast sea valid 0 m) is
+as good as S but no smaller and adds a rule. This is a choice outside the frozen rule, which could not be applied
+because C9c failed for every variant including S. The pyramid threshold at coasts (Y11) is not settled by this:
+with S every pixel is valid, so it no longer matters at the sea; the value used for Hokkaido is open.
+Revisit A if the plugin gets an option to keep invalid pixels at 0 m.
+
+Next: seam blending between tiers in the resampler (C9e).
+
+## Y13: Seam blending changes only the coarser side, offsets limited to 10 m (2026-12-22, decided 2026-12-23, Hidenori)
+
+`tools/blend.py` runs after `tools/resample.py --layers` and before the pyramid; `reports/blend.md` has the numbers.
+The finer tier and the sea are never changed. Outside the finer tier's edge the coarser tier is shifted to meet it and
+returns to its own values within 64 pixels (about 100 m). The offset is limited to 10 m per tier step (twice the stated
+accuracy of DEM10B; a pixel under two steps can move by up to 20 m). Where the tiers disagree by more, mostly sea
+cliffs, the step stays. Reason: measured data is not to be bent into terrain that nobody measured (the bridge's blur
+altered 1 m data, D180). Cost: **C9e as frozen is not met** (1.2 to 11.6 against 1.5; only the chikyu 1 m, 5 m
+boundary passes); the frozen number is not changed. The uncapped run (1.1 to 2.7) stays available for comparison with
+`YOTEI_BLEND_CAP=0`.
+
+## Y14: Demo or die: public repository, data and demo site (2026-12-23, Hidenori)
+
+dwg7 works by "demo or die": the work goes as far as a running demo.
+
+While the approval is pending, the site and the README say that the data is under preparation and that the
+approval has been applied for. The approval number is added when it is given.
+
+Decisions taken for it:
+- Repository `dwg7/yotei`, public, code and documents CC0. Documentation in `documentation/`, site in `docs/`
+  (GitHub Pages).
+- Deliverable: one `.equat` file per area (`hfu/equat`, version 0.1 draft), with the `hpxd` tiles, GRS80, authalic.
+- Source Cooperative: `s3://smartmaps/foil4gr1/yotei/<area>.equat`; areas `yotei`, `chikyu`, `shiripa`. The same area
+  is overwritten; a different area gets a new name.
+- Demo: one `index.html` with scripts and styles inline (MapLibre's worker beside it), reading the `.equat` files with
+  HTTP Range, order offset 0, with an area switcher.
+- Attribution: GSI Fundamental Geospatial Data (DEM), "processed to make this"; the Copernicus GLO-30 notice (sea);
+  MapLibre, the plugin (CC0) and equat. The approval number is written in one place (site and README); the file
+  metadata points to the repository for it.
+- Goal beyond the demo: nationwide `.equat` elevation tiles. The public build of the product is made from data obtained
+  again after approval, as the application says.
+
+## Y15: No 10 m data in the coastal fringe of the finer tiers (2026-12-23, Hidenori: "do not use 10 m there")
+
+`tools/blend.py`: a 10 m pixel within 100 m both of the sea and of 1 m or 5 m data is not used; it takes the sea
+tier's value. The finer data's shoreline is kept. Where there is no 1 m or 5 m data near, the 10 m tier stays. In the
+pilots 93 to 98 % of 10 m pixels were in that fringe (median height 1.4 to 2.7 m, at cliffs up to 173 m). Cost: small
+rocks or land that only the 10 m data has, next to finer data, disappear.
+
+## Y16: The criteria stay as frozen; deviations are recorded (2026-12-23, Hidenori)
+
+C9e is not rewritten (`tools/c9e_options.py` shows what a post-hoc C9e' would have given; not adopted). The deviation
+comes from the data: the 10 m tier has to be used where nothing finer exists. After Y15: chikyu 1 m, 5 m 1.19, inside 1.5;
+shiripa 1 m, 5 m 1.65, outside; the 10 m boundaries are left with 529, 27 and 5 pairs, too few to measure (the frozen
+rule needs 1000).
+
+## Y17: How the demo is built and published (2026-12-23)
+
+- The page reads the `.equat` files itself (`@equat/reader`) and hands tiles to the plugin's `EqualTilesArchive` through
+  its `readTile` option, with `Protocol({workers: 0})` (a function cannot be sent to a worker). MapLibre GL JS 6.23.0.
+  `.equat` with `hpxd` elevation draws this way (checked locally for the three areas).
+- `tools/make_area.sh` builds one area from the source files to a verified `.equat`; all three use the same pyramid
+  rule (a parent pixel is valid when 1 of its 4 children is), which closes the open point of Y11.
+- The public history starts fresh at publication.
+- Hidenori approved (2026-12-23): rebuilding and packing the three areas, the site and documents, the upload to Source
+  Cooperative, and starting the work to obtain the latest GSI data again before the approval arrives, including a
+  contribution to another repository if that is where it belongs.
+
+## Y18: Practice taken over from dwg7/cafebabe (2026-12-23)
+
+Asked through Hidenori. The folder stays `documentation/` (Hidenori's instruction), although sister repositories use
+`documents/`. Added: `AGENTS.md`; a `README.md` at the root of the data product on Source Cooperative (kept here as
+`source-coop/README.md`); the pinned commits in the README; a scan of the tree before the first push; `docs/` as the
+only published folder of the site. Attribution carries both the source and the statement that the data is processed,
+on the site and in each file.

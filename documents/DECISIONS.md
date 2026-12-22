@@ -252,3 +252,12 @@ strip only. Set to 0: 225,346 pixels at chikyu, 52,300 at shiripa; left above 1 
 `check_blend.py` hold (1 m pixels and the NaN mask unchanged, no other sea pixel changed, tiles equal one pass).
 Measured also: the public mapterhorn-japan-bridge tiles have the same strip (at 200 sampled points per area where GSI
 has no value and the sea tier is above 5 m in Yotei, all are above 1 m in the bridge; medians 10.8 and 6.1 m).
+
+## Y23: The page reads `.equat` with its own HTTP source (2026-12-23)
+
+The first view took about 8 s on the public site while the page itself arrived in 0.4 s. Cause: Chrome queues
+concurrent requests for one URL behind each other (20 parallel range requests to the host take about 1 s outside the
+browser). `demo/source.ts` asks with `cache: "no-store"`, fetches the first MiB (header, directory, coarse levels) in
+one request, and asks for a tile's ancestors together. Measured from slate, three loads each, median to the first idle
+view: yotei 8.3 to 2.2 s, chikyu 7.5 to 2.0 s, shiripa 8.9 to 2.0 s. `no-store` alone gives most of it (2.8, 2.5,
+2.2 s). Other places and devices are not measured.

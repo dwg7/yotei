@@ -1,5 +1,5 @@
 # Lists the Norder-13 tiles of the Yotei pilot area and the source files that cover them. Read-only.
-# Run: /opt/homebrew/bin/python3 -I tools/pilot_inventory.py < /dev/null   (writes reports/pilot_inventory.json)
+# Run: /opt/homebrew/bin/python3 -I tools/pilot_inventory.py < /dev/null   (writes work/inventory.json)
 import csv, json, math, os, importlib.util
 import numpy as np
 
@@ -8,7 +8,7 @@ spec = importlib.util.spec_from_file_location("eqhealpix", os.path.join(root, "t
 eq = importlib.util.module_from_spec(spec); spec.loader.exec_module(eq)
 
 # the folder of source tiers ({tier}/bounds.csv and GeoTIFFs); read only. Point it at new editions to rebuild from them.
-SRC = os.environ.get("YOTEI_SOURCE_STORE", "/Volumes/Migrate-2025-04/github/hfu-mapterhorn/pipelines/source-store" )
+SRC = os.environ.get("YOTEI_SOURCE_STORE", os.path.join(root, "source-store") )
 SUMMIT = tuple(map(float, os.environ.get("YOTEI_CENTER", "140.8114,42.8253").split(",")))   # lon, lat; default Mt. Yotei
 HALF_KM = float(os.environ.get("YOTEI_HALF_KM", "10"))
 ORDER, W = 13, 512
@@ -62,7 +62,7 @@ out = {"summit_lonlat": SUMMIT, "half_km": HALF_KM, "order": ORDER, "face": face
 import importlib.util as _iu
 _sp = _iu.spec_from_file_location("site_", os.path.join(root, "tools", "site.py")); _site = _iu.module_from_spec(_sp); _sp.loader.exec_module(_site)
 P = _site.paths(root)
-os.makedirs(os.path.join(root, "documents", "reports"), exist_ok=True)
+os.makedirs(os.path.dirname(P["inventory"]), exist_ok=True)
 with open(P["inventory"], "w") as fh:
     json.dump(out, fh)
 print("face", face, "tiles", len(tiles), "ix", out["ix_range"], "iy", out["iy_range"])

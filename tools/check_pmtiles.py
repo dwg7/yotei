@@ -1,6 +1,6 @@
 # Reads every tile of out/face1.pmtiles with the Go pmtiles CLI and compares it with the encoder output in work/hpxd.
 import os, subprocess
-root = "/Volumes/gsi2024-5/yotei"
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 same = diff = 0
 for k in range(5, 14):
     for f in os.listdir(f"{root}/work/hpxd/{k}"):

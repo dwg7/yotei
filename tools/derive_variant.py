@@ -40,7 +40,7 @@ for v, arr in (("S", H), ("A", HA), ("B", HB)):
         if np.isnan(t).all():
             continue
         np.save(os.path.join(out, f"{ix}_{iy}.h.npy"), t.copy()); n += 1
-    shutil.copyfile(os.path.join(root, "documents", "reports", f"{site}_inventory.json"), os.path.join(root, "documents", "reports", f"{site}_{v}_inventory.json"))
+    shutil.copyfile(os.path.join(root, f"work_{site}", "inventory.json"), os.path.join(root, f"work_{site}_{v}", "inventory.json"))
     stats[v] = {"tiles_written": n, "valid_pixels": int((~np.isnan(arr)).sum())}
 stats["pixels"] = {"sea_tier_le_2m": int(sea.sum()), "sea_made_valid_zero_B": int(near.sum()), "mosaic": list(H.shape)}
 print(json.dumps(stats))

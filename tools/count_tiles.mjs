@@ -1,5 +1,5 @@
 // Phase 0 survey (2026-12-22): EqualTiles tiles covering the Hokkaido source files, per Norder. Read-only.
-// Run: node --experimental-strip-types tools/count_tiles.mjs   (paths below point at slate's source-store)
+// Run: node --experimental-strip-types tools/count_tiles.mjs   (reads YOTEI_SOURCE_STORE, the bridge's source-store)
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { locToXYF, nestOf } from '../vendor/healpix.ts';
@@ -12,7 +12,7 @@ const authalicZ = (latDeg) => q(latDeg * D2R) / qp; // sin(authalic latitude)
 const merc = (x, y) => [x / R / D2R, Math.atan(Math.sinh(y / R)) / D2R];
 
 const BBOX = { w: 139.2, e: 146.0, s: 41.3, n: 45.6 }; // Hokkaido main island, generous
-const ROOT = '/Volumes/Migrate-2025-04/github/hfu-mapterhorn/pipelines/source-store';
+const ROOT = process.env.YOTEI_SOURCE_STORE ?? 'source-store';
 const ORDERS = [9, 10, 11, 12, 13, 14];
 const out = {};
 

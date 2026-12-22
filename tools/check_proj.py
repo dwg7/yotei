@@ -31,7 +31,7 @@ for face in (1, 5, 9):     # polar cap (Hokkaido), equatorial belt, south polar 
     print("face %d: affine residual rms %.4f m, max %.4f m (plane extent %.0f km)" % (face, np.sqrt(np.mean(rx**2 + ry**2)), np.max(np.hypot(rx, ry)), np.ptp(X) / 1000))
 
 # 5 m tier path against the 1 m tier, one flat and one steep tile
-inv = __import__("json").load(open(os.path.join(root, "documents", "reports", "pilot_inventory.json")))
+inv = __import__("json").load(open(os.path.join(root, "documents", "reports", "yotei_inventory.json")))
 order, face = inv["order"], inv["face"]
 for name, (ix, iy) in (("flat 4680_3640", (4680, 3640)), ("summit tile", (4686, 3646))):
     h1, _ = rs.resample_tile(order, face, ix, iy, ss=3)

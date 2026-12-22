@@ -8,6 +8,8 @@
 # Needs: GDAL Python (Homebrew), .venv with scipy (see CLAUDE.md), and equat built in work/ext/equat (tools/fetch_ext.sh).
 set -eu
 cd "$(dirname "$0")/.."
+[ -f local.env ] && { set -a; . ./local.env; set +a; }   # not in git: YOTEI_SOURCE_STORE and the like
+: "${YOTEI_SOURCE_STORE:?set it to the folder of source tiers (documents/BUILD.md)}"
 AREA=$1; CENTER=$2; HALF=$3
 PY=/opt/homebrew/bin/python3
 SITE=final_$AREA
@@ -24,3 +26,4 @@ mkdir -p dist
 E=work/ext/equat/packages/writer/dist/cli.js
 node $E pack out_${SITE}_F10 -o dist/$AREA.equat
 node $E verify dist/$AREA.equat --against out_${SITE}_F10
+cp work_$SITE/inventory.json documents/reports/${AREA}_inventory.json   # the record of what this area was made from

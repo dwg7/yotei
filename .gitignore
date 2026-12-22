@@ -11,3 +11,5 @@ inputs_*/
 .venv/
 __pycache__/
 dist/
+CLAUDE.local.md
+local.env

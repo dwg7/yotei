@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = "https://stars.optgeo.org/mapterhorn-japan-bridge"
 Z = 16
-w = json.load(open(os.path.join(root, "documents", "reports", "pilot_inventory.json")))["window_lonlat"]
+w = json.load(open(os.path.join(root, "documents", "reports", "yotei_inventory.json")))["window_lonlat"]
 
 def tile(lon, lat, z):
     n = 2 ** z

@@ -2,9 +2,10 @@
 
 Needs: GDAL with Python (Homebrew), Node 22, and the source GeoTIFFs of the
 [mapterhorn-japan-bridge](https://github.com/hfu/mapterhorn-japan-bridge) pipeline on a local disk
-(`tools/pilot_inventory.py` holds the path; they are read, never written).
+(`YOTEI_SOURCE_STORE`; they are read, never written).
 
 ```sh
+export YOTEI_SOURCE_STORE=<folder of source tiers: {tier}/bounds.csv and GeoTIFFs>   # or put it in local.env
 sh tools/fetch_ext.sh                    # plugin and equat at pinned commits, into work/ext/
 /opt/homebrew/bin/python3 -m venv --system-site-packages .venv && .venv/bin/python -m pip install scipy
 sh tools/make_area.sh yotei   140.8114,42.8253 10

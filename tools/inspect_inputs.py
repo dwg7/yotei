@@ -4,7 +4,7 @@ import collections, json, os
 from osgeo import gdal, osr
 gdal.UseExceptions()
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-inv = json.load(open(os.path.join(root, "documents", "reports", "pilot_inventory.json")))["sources"]
+inv = json.load(open(os.path.join(root, "documents", "reports", "yotei_inventory.json")))["sources"]
 for tier, v in inv.items():
     seen = collections.Counter(); crs = collections.Counter()
     for fn in v["files"]:

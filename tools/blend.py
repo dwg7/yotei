@@ -131,7 +131,7 @@ def main():
             h = res[HALO:HALO + W, HALO:HALO + W].copy()
             l = lw[HALO:HALO + W, HALO:HALO + W].copy()
         np.save(os.path.join(out, f"{ix}_{iy}.h.npy"), h); np.save(os.path.join(out, f"{ix}_{iy}.l.npy"), l)
-    shutil.copyfile(P["inventory"], os.path.join(root, "documents", "reports", f"{site.SITE}{SUFFIX}_inventory.json"))
+    shutil.copyfile(P["inventory"], os.path.join(P["work"] + SUFFIX, "inventory.json"))
     print(f"blended {len(tiles)} tiles in {time.time() - t0:.0f} s -> {out}")
 
 

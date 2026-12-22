@@ -1,9 +1,9 @@
 # Phase 0 survey (2026-12-22): size of the Hokkaido source files. Read-only. jpnational10 has no file_list in source-catalog, so it fails there (see reports/PHASE0.md).
-import csv, gzip, math
+import csv, gzip, math, os
 R = 6378137.0
 BB = (139.2, 41.3, 146.0, 45.6)
-CAT = '/Volumes/Migrate-2025-04/github/hfu-mapterhorn/source-catalog/'
-STORE = '/Volumes/Migrate-2025-04/github/hfu-mapterhorn/pipelines/source-store/'
+CAT = os.environ.get('YOTEI_SOURCE_CATALOG', 'source-catalog') + '/'
+STORE = os.environ.get('YOTEI_SOURCE_STORE', 'source-store') + '/'
 for src in ('jpnational1', 'jpnational5', 'jpnational10', 'jpnationalsea'):
     size = {}
     for r in csv.DictReader(gzip.open(CAT + src + '/file_list.csv.gz', 'rt')):

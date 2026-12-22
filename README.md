@@ -10,7 +10,7 @@ every place alike.
 **Status (2026-12-23): preparation.** Survey Act (測量法) use approval has been applied for and is pending.
 The data here may change or be withdrawn.
 
-- Demo: <https://dwg7.github.io/yotei/>
+- Demo: <https://dwg7.unopengis.org/yotei/>
 - Data: `https://data.source.coop/smartmaps/foil4gr1/yotei/<area>.equat` for `yotei`, `chikyu`, `shiripa`
 - Documents: [documentation/](documentation/README.md)
 

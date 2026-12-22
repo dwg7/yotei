@@ -15,7 +15,7 @@ Norder 5 to 13 (finest about 1.55 m), 512 x 512 per tile, `hpxd` version 2.
 Format: [`.equat`](https://github.com/hfu/equat) (version 0.1 draft), one file per area, read with HTTP Range requests.
 The same area is overwritten when rebuilt; a different area gets a new name.
 
-Code, documents and known limits: <https://github.com/dwg7/yotei>. Demo: <https://dwg7.github.io/yotei/>.
+Code, documents and known limits: <https://github.com/dwg7/yotei>. Demo: <https://dwg7.unopengis.org/yotei/>.
 
 ## Source and terms
 

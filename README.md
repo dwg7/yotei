@@ -24,7 +24,7 @@ The data here may change or be withdrawn.
 
 Finest level Norder 13 (about 1.55 m); elevation in `hpxd` version 2, readable by
 [maplibre-gl-equaltiles](https://github.com/yuiseki/maplibre-gl-equaltiles). Built with that plugin at commit `2d8c7ed`, `hfu/equat` at
-commit `c2d9147` and MapLibre GL JS 6.23.0.
+commit `08b47a1` and MapLibre GL JS 6.23.0.
 
 ## Sources and attribution
 

@@ -3,7 +3,7 @@
 `index.html` and `maplibre-gl-worker.mjs` contain the software below. Their licences are their own.
 
 - maplibre-gl-equaltiles (CC0-1.0) by yuiseki, commit 2d8c7ed
-- equat reader and core (CC0-1.0) by hfu, commit c2d9147
+- equat reader and core (CC0-1.0) by hfu, commit 08b47a1
 
 ## fflate 0.8.4 (MIT)
 

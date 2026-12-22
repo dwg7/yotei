@@ -261,3 +261,10 @@ browser). `demo/source.ts` asks with `cache: "no-store"`, fetches the first MiB 
 one request. (An added step asking for a tile's ancestors together was taken out again: the plugin already does that.) Measured from slate, three loads each, median to the first idle
 view: yotei 8.3 to 2.2 s, chikyu 7.5 to 2.0 s, shiripa 8.9 to 2.0 s. `no-store` alone gives most of it (2.8, 2.5,
 2.2 s). Other places and devices are not measured.
+
+## Y24: Back to equat's own reader (2026-12-23)
+
+equat (`08b47a1`, hfu/equat#12) now sends `cache: "no-store"` from Chromium itself, so `demo/source.ts` (Y23) is
+removed. Timed alternately against the public data, five loads each, median: yotei 3.1 s with either, chikyu 2.2 s,
+shiripa 2.4 s. Ours used fewer requests (19, 6, 10 against 30, 27, 24) thanks to the 1 MiB preload, but that did not
+show in the time. The same update makes `equat pack` take the bounds from its input when `--bbox` is not given.

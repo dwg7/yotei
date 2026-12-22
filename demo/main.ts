@@ -2,7 +2,6 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Protocol, EqualTilesArchive } from "../work/ext/plugin/build/index.js";
 import { open } from "@equat/reader";
-import { RangeSource } from "./source";
 import { APPROVAL_NUMBER, DATA_BASE, AREAS, REPO_URL, type Area } from "./config";
 
 maplibregl.setWorkerUrl(new URL("maplibre-gl-worker.mjs", location.href).href);
@@ -19,8 +18,7 @@ function register(a: Area) {
   let p = opened.get(a.id);
   if (!p) {
     p = (async () => {
-      // the first MiB holds the header, the directory and the coarse levels (see source.ts)
-      const eq = await open(new RangeSource(new URL(`${a.id}.equat`, base).href, 1 << 20) as any);
+      const eq = await open(new URL(`${a.id}.equat`, base).href);
       // the page writes the attribution itself (below), so the file's own line is not shown twice
       const index = { ...(eq.getIndex() as any), attribution: undefined };
       // orderOffset 0: read elevation as fine as the screen needs (the default is one order coarser).

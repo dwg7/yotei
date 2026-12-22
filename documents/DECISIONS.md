@@ -274,3 +274,11 @@ show in the time. The same update makes `equat pack` take the bounds from its in
 The header is gone. A floating panel holds the name, the Survey Act status as a badge (always visible), area tabs, a
 3D switch and an "i" button for the description, links and file size. Text shows in one language, the browser's
 (Japanese or English). The approval wording itself stays Japanese once a number is set. Data attribution is unchanged.
+
+## Y26: The map may move about 10 km beyond each data window (2026-12-23, Hidenori: the scroll range was too tight)
+
+On a wide screen the view was wider than the window, so the map could not move sideways at all. Each area now has a
+`view` box (demo/config.ts) used both for the scroll limit and for where the elevation source is drawn. Outside the
+window the picture comes from the coarse levels (GLO-30, Y21). Yotei stops at 141°E and 43°N (about 5 km east and
+9 km north of its window): it was built with one GLO-30 cell, and beyond those lines there is no value. Going further
+east needs the next cell and a rebuild and re-upload of `yotei.equat`.

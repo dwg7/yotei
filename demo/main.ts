@@ -43,7 +43,7 @@ const colors = (coast: boolean): any => ["interpolate", ["linear"], ["elevation"
   850, "#bd9d75", 1300, "#a78c80", 1900, "#f4f2ef"];
 
 const style = (a: Area): maplibregl.StyleSpecification => {
-  const dem = { type: "raster-dem" as const, url: `equaltiles://${a.id}`, tileSize: 512, encoding: "terrarium" as const, bounds: a.bounds };
+  const dem = { type: "raster-dem" as const, url: `equaltiles://${a.id}`, tileSize: 512, encoding: "terrarium" as const, bounds: a.view };
   return {
     version: 8,
     sources: { dem, "dem-terrain": dem },
@@ -72,11 +72,12 @@ async function show(a: Area) {
   w.__ready = false;
   try {
     const t0 = performance.now();
+    const [west, south, east, north] = a.view;
     const meta = await register(a);
     map?.remove();
     map = new maplibregl.Map({
       container: "map", style: style(a), center: a.center, zoom: a.zoom, pitch: a.pitch, bearing: a.bearing, maxPitch: 85,
-      maxBounds: [[a.bounds[0], a.bounds[1]], [a.bounds[2], a.bounds[3]]], attributionControl: false,
+      maxBounds: [[west, south], [east, north]], attributionControl: false,
     });
     w.__map = map;
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");

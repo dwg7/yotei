@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds one area from the GSI source GeoTIFFs to one verified .equat file (dist/<area>.equat):
-#   list source files -> copy them -> resample (per tier) -> seam step (Y13, Y15) -> pyramid -> hpxd bundle -> .equat
+#   list source files -> copy them -> resample (per tier) -> seam step (Y13, Y15) -> pyramid -> outside fill (Y21) -> hpxd bundle -> .equat
 # Usage: sh tools/make_area.sh <area> <lon,lat> <half width km>
 #   sh tools/make_area.sh yotei   140.8114,42.8253 10
 #   sh tools/make_area.sh chikyu  140.9830,42.3130 3.5
@@ -17,6 +17,8 @@ YOTEI_SITE=$SITE run $PY -I tools/copy_inputs.py
 YOTEI_SITE=$SITE run $PY -I tools/resample.py --workers 4 --layers --out work_$SITE/n13L
 YOTEI_SITE=$SITE run .venv/bin/python -I tools/blend.py
 YOTEI_SITE=${SITE}_F10 YOTEI_MINCHILD=1 run $PY -I tools/pyramid.py
+# real values around the data at the coarser levels, so a viewer has nothing to stretch outward from its edge (Y21)
+YOTEI_SITE=${SITE}_F10 YOTEI_SEA=inputs_$SITE/jpnationalsea run $PY -I tools/fill_outside.py
 YOTEI_SITE=${SITE}_F10 YOTEI_AREA=$AREA run $PY -I tools/build_bundle.py --workers 4
 mkdir -p dist
 E=work/ext/equat/packages/writer/dist/cli.js

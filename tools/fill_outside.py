@@ -1,0 +1,44 @@
+# Gives the coarser levels (Norder 5 to 12) a real value outside the finest tiles, from the sea tier
+# (GLO-30), and 0 where GLO-30 was not fetched. A viewer that stands a coarser tile in for a missing fine one then has
+# nothing to stretch outward from the edge of the data. The finest level is not changed.
+#   YOTEI_SITE=<site> /opt/homebrew/bin/python3 -I tools/fill_outside.py < /dev/null     (changes work_<site>/n5..n12)
+import glob, importlib.util as iu, os, sys
+import numpy as np
+from osgeo import gdal
+
+gdal.UseExceptions()
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(root, "tools"))
+import eqhealpix as eq  # noqa: E402
+sp = iu.spec_from_file_location("site_", os.path.join(root, "tools", "site.py")); st = iu.module_from_spec(sp); sp.loader.exec_module(st)
+P = st.paths(root)
+FACE, W = 1, 512
+srcs = sorted(glob.glob(os.path.join(os.environ["YOTEI_SEA"], "*.tif")))
+ds = gdal.BuildVRT("", srcs)
+a = ds.GetRasterBand(1).ReadAsArray().astype(np.float32)
+x0, dx, _, y0, _, dy = ds.GetGeoTransform()
+
+
+def glo30(lon, lat):
+    """Bilinear GLO-30 height; 0 outside the fetched files."""
+    c = (lon - x0) / dx - 0.5; r = (lat - y0) / dy - 0.5
+    ok = (c >= 0) & (r >= 0) & (c < a.shape[1] - 1) & (r < a.shape[0] - 1)
+    c0 = np.where(ok, c, 0).astype(int); r0 = np.where(ok, r, 0).astype(int)
+    fc = c - c0; fr = r - r0
+    v = (a[r0, c0] * (1 - fc) + a[r0, c0 + 1] * fc) * (1 - fr) + (a[r0 + 1, c0] * (1 - fc) + a[r0 + 1, c0 + 1] * fc) * fr
+    return np.where(ok, v, 0.0).astype(np.float32)
+
+
+for k in range(5, 13):
+    filled = 0
+    for f in glob.glob(os.path.join(P["work"], f"n{k}", "*.h.npy")):
+        ix, iy = map(int, os.path.basename(f).split(".")[0].split("_"))
+        h = np.load(f); m = np.isnan(h)
+        if not m.any():
+            continue
+        rows, cols = np.nonzero(m)
+        lon, lat = eq.pixel_lonlat(k, FACE, ix, iy, W, cols, rows)
+        lon = np.where(lon > 180, lon - 360, lon)
+        h[m] = glo30(lon, lat); filled += int(m.sum())
+        np.save(f, h)
+    print(f"Norder {k}: filled {filled} pixels")

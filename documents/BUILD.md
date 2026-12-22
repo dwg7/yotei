@@ -14,7 +14,7 @@ node tools/build_docs.mjs                # demo/ -> docs/
 ```
 
 `make_area.sh`: list source files, copy them (MD5 checked), resample once per source tier onto Norder 13, apply the
-seam rule (Y13, Y15), build the pyramid to Norder 5, encode `hpxd`, pack with `equat pack`, check with
+seam rule (Y13, Y15), build the pyramid to Norder 5, fill the coarser levels around the data from GLO-30 (`fill_outside.py`), encode `hpxd`, pack with `equat pack`, check with
 `equat verify`. Output: `dist/<area>.equat` (not in git).
 
 To look at the site before publishing, serve `docs/` and `dist/` over HTTP with Range support and open

@@ -231,3 +231,13 @@ before the approval, it is downloaded and the areas are rebuilt before the offic
 
 As in the sister repositories, not `documentation/`. Replaces the folder name in Y14 and Y18; where older entries write
 `documentation/`, read `documents/`.
+
+## Y21: Coarser levels carry GLO-30 around the data (2026-12-23)
+
+Smooth green fans reached into the sea from the edge of the data (seen by Hidenori at Shiripa). Cause, checked: not
+10 m data (almost none is left after Y15). A viewer stands a coarser tile in where a fine tile is missing, and the
+plugin fills that tile's invalid pixels by stretching still coarser values, which carries the height of the coast
+outward: 26 m at 25 m outside the north-west edge of shiripa, 2 m at 300 m. Fix in the data: `tools/fill_outside.py`
+gives the invalid pixels of Norder 5 to 12 the GLO-30 value. Norder 13 and every valid pixel are unchanged. The fans
+disappear; the walls to 0 m at land edges go too. Cost: files a little larger (shiripa 5.7 to 6.7 MB). The stretching
+itself may be worth raising with the plugin's author (not done).

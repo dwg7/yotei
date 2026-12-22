@@ -12,12 +12,18 @@ _sp = _iu.spec_from_file_location("site_", os.path.join(root, "tools", "site.py"
 P = _site.paths(root)
 W, TOP, BOTTOM = 512, 13, 5
 work = P["work"]
+VIEW_ORDER = 11
+HAS_VIEW = os.path.isdir(os.path.join(work, "view11"))
 MINCHILD = int(os.environ.get("YOTEI_MINCHILD", "2"))   # a parent pixel is valid when at least this many of its 4 children are
 
 
 def load_level(k):
+    return load_level_dir(os.path.join(work, f"n{k}"))
+
+
+def load_level_dir(folder):
     d = {}
-    for f in glob.glob(os.path.join(work, f"n{k}", "*.h.npy")):
+    for f in glob.glob(os.path.join(folder, "*.h.npy")):
         ix, iy = map(int, os.path.basename(f).split(".")[0].split("_"))
         d[(ix, iy)] = f
     return d
@@ -51,6 +57,17 @@ def build():
                         P[b * W // 2:(b + 1) * W // 2, a * W // 2:(a + 1) * W // 2] = half(np.load(f))
             np.save(os.path.join(out, f"{px}_{py}.h.npy"), P)
         print(f"Norder {k}: {len(parents)} tiles")
+        if k == VIEW_ORDER:
+            add_view(out)
+
+
+def add_view(out):
+    """The margin around the data (tools/outside.py): used where a level-11 pixel has no children."""
+    for (ix, iy), f in load_level_dir(os.path.join(work, "view11")).items():
+        v = np.load(f); p = os.path.join(out, f"{ix}_{iy}.h.npy")
+        if os.path.exists(p):
+            h = np.load(p); m = np.isnan(h); h[m] = v[m]; v = h
+        np.save(p, v)
 
 
 def check(samples=3000, seed=5):
@@ -81,6 +98,8 @@ def check(samples=3000, seed=5):
                         C = get(k + 1, (gx // W, gy // W))
                         vals.append(np.nan if C is None else C[gy % W, gx % W])
                 v = np.array(vals, dtype=np.float64); ok = ~np.isnan(v)
+                if HAS_VIEW and k == VIEW_ORDER and not ok.any():
+                    continue                                    # a margin pixel: it has no children to agree with
                 if ok.sum() < MINCHILD:
                     worst = max(worst, 1e9); continue
                 worst = max(worst, abs(float(P[r, c]) - v[ok].mean())); total += 1

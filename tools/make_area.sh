@@ -1,10 +1,10 @@
 #!/bin/sh
 # Builds one area from the GSI source GeoTIFFs to one verified .equat file (dist/<area>.equat):
-#   list source files -> copy them -> resample (per tier) -> seam step (Y13, Y15) -> pyramid -> outside fill (Y21) -> hpxd bundle -> .equat
+#   list source files -> copy them -> resample (per tier) -> seam step (Y13, Y15) -> margin (Y28) -> pyramid -> outside fill -> hpxd bundle -> .equat
 # Usage: sh tools/make_area.sh <area> <lon,lat> <half width km>
-#   sh tools/make_area.sh yotei   140.8114,42.8253 10
-#   sh tools/make_area.sh chikyu  140.9830,42.3130 3.5
-#   sh tools/make_area.sh shiripa 140.7250,43.2200 3.5
+#   sh tools/make_area.sh yotei   140.8114,42.8253 15
+#   sh tools/make_area.sh chikyu  140.9830,42.3130 6.5
+#   sh tools/make_area.sh shiripa 140.7520,43.2130 6.5
 # Needs: GDAL Python (Homebrew), .venv with scipy (see CLAUDE.md), and equat built in work/ext/equat (tools/fetch_ext.sh).
 set -eu
 cd "$(dirname "$0")/.."
@@ -18,9 +18,10 @@ YOTEI_SITE=$SITE YOTEI_CENTER=$CENTER YOTEI_HALF_KM=$HALF run $PY -I tools/pilot
 YOTEI_SITE=$SITE run $PY -I tools/copy_inputs.py
 YOTEI_SITE=$SITE run $PY -I tools/resample.py --workers 4 --layers --out work_$SITE/n13L
 YOTEI_SITE=$SITE run .venv/bin/python -I tools/blend.py
+YOTEI_SITE=${SITE}_F10 YOTEI_INPUTS=inputs_$SITE run .venv/bin/python -I tools/outside.py
 YOTEI_SITE=${SITE}_F10 YOTEI_MINCHILD=1 run $PY -I tools/pyramid.py
 # real values around the data at the coarser levels, so a viewer has nothing to stretch outward from its edge (Y21)
-YOTEI_SITE=${SITE}_F10 YOTEI_SEA=inputs_$SITE/jpnationalsea run $PY -I tools/fill_outside.py
+YOTEI_SITE=${SITE}_F10 YOTEI_INPUTS=inputs_$SITE YOTEI_SEA=inputs_$SITE/jpnationalsea run .venv/bin/python -I tools/fill_outside.py
 YOTEI_SITE=${SITE}_F10 YOTEI_AREA=$AREA run $PY -I tools/build_bundle.py --workers 4
 mkdir -p dist
 E=work/ext/equat/packages/writer/dist/cli.js

@@ -8,15 +8,17 @@ Needs: GDAL with Python (Homebrew), Node 22, and the source GeoTIFFs of the
 export YOTEI_SOURCE_STORE=<folder of source tiers: {tier}/bounds.csv and GeoTIFFs>   # or put it in local.env
 sh tools/fetch_ext.sh                    # plugin and equat at pinned commits, into work/ext/
 /opt/homebrew/bin/python3 -m venv --system-site-packages .venv && .venv/bin/python -m pip install scipy
-sh tools/make_area.sh yotei   140.8114,42.8253 10
-sh tools/make_area.sh chikyu  140.9830,42.3130 3.5
-sh tools/make_area.sh shiripa 140.7250,43.2200 3.5
+sh tools/make_area.sh yotei   140.8114,42.8253 15
+sh tools/make_area.sh chikyu  140.9830,42.3130 6.5
+sh tools/make_area.sh shiripa 140.7520,43.2130 6.5
 node tools/build_docs.mjs                # demo/ -> docs/
 ```
 
 `make_area.sh`: list source files, copy them (MD5 checked), resample once per source tier onto Norder 13, apply the
-seam rule (Y13, Y15), build the pyramid to Norder 5, fill the coarser levels around the data from GLO-30 (`fill_outside.py`), encode `hpxd`, pack with `equat pack`, check with
-`equat verify`. Output: `dist/<area>.equat` (not in git).
+seam rule (Y13, Y15), make the margin around the window from the same tiers (`outside.py`, Y28), build the pyramid to Norder 5,
+fill what is left of the coarser levels from GLO-30 (`fill_outside.py`), encode `hpxd`, pack with `equat pack`, check with
+`equat verify`. Output: `dist/<area>.equat` (not in git). `tools/check_steps.py` measures steps between levels and at the
+edge of the finest tiles.
 
 To look at the site before publishing, serve `docs/` and `dist/` over HTTP with Range support and open
 `index.html?data=<URL of dist/, ending in />` (`node tools/serve_docs.mjs` does both on 127.0.0.1:8789).

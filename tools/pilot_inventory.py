@@ -12,6 +12,7 @@ SRC = os.environ.get("YOTEI_SOURCE_STORE", os.path.join(root, "source-store") )
 SUMMIT = tuple(map(float, os.environ.get("YOTEI_CENTER", "140.8114,42.8253").split(",")))   # lon, lat; default Mt. Yotei
 HALF_KM = float(os.environ.get("YOTEI_HALF_KM", "10"))
 ORDER, W = 13, 512
+VIEW_KM = 10
 
 R = 6378137.0
 def merc(lon, lat):
@@ -47,18 +48,23 @@ m0 = merc(win[0], win[1]); m1 = merc(win[2], win[3])
 inv = {}
 for tier in ["jpnational1", "jpnational5", "jpnational10", "jpnationalsea"]:
     p = os.path.join(SRC, tier, "bounds.csv")
+    # the page lets the map move VIEW_KM beyond the window, and that margin is made from the same tiers (outside.py);
+    # the sea tier also fills the rest of the coarse tiles, so it is taken further out
+    far = (25000 if tier == "jpnationalsea" else VIEW_KM * 1000 + 3500) / math.cos(math.radians(SUMMIT[1]))
     files = []
     with open(p) as fh:
         for r in csv.DictReader(fh):
             l, b, rr, t = float(r["left"]), float(r["bottom"]), float(r["right"]), float(r["top"])
-            if rr > m0[0] and l < m1[0] and t > m0[1] and b < m1[1]:
+            if rr > m0[0] - far and l < m1[0] + far and t > m0[1] - far and b < m1[1] + far:
                 files.append(r["filename"])
     exist = [fn for fn in files if os.path.exists(os.path.join(SRC, tier, fn))]
     inv[tier] = {"listed": len(files), "present": len(exist), "files": sorted(exist)}
 
 out = {"summit_lonlat": SUMMIT, "half_km": HALF_KM, "order": ORDER, "face": face, "tile_count": len(tiles),
        "ix_range": [min(tx.tolist()), max(tx.tolist())], "iy_range": [min(ty.tolist()), max(ty.tolist())],
-       "tiles": tiles, "bbox_lonlat": bbox, "window_lonlat": win, "sources": inv}
+       "tiles": tiles, "bbox_lonlat": bbox, "window_lonlat": win, "sources": inv,
+       "view_lonlat": (win[0] - VIEW_KM / (111.32 * math.cos(math.radians(SUMMIT[1]))), win[1] - VIEW_KM / 111.2,
+                       win[2] + VIEW_KM / (111.32 * math.cos(math.radians(SUMMIT[1]))), win[3] + VIEW_KM / 111.2)}
 import importlib.util as _iu
 _sp = _iu.spec_from_file_location("site_", os.path.join(root, "tools", "site.py")); _site = _iu.module_from_spec(_sp); _sp.loader.exec_module(_site)
 P = _site.paths(root)

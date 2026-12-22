@@ -289,3 +289,25 @@ east needs the next cell and a rebuild and re-upload of `yotei.equat`.
 `#shiripa` and the like still work. Straight-down views are written as a scale (`#S25000/lat/lon`), tilted views as a
 zoom (`#zoom/lat/lon/bearing/pitch`): in scale mode a tilted view over terrain reopened 0.2 to 0.25 zoom levels off
 (tested in headless Chrome), in zoom mode it reopened exactly.
+
+## Y28: GLO-30 is the last resort, mainly for the sea (2026-12-23, Hidenori; replaces the margin part of Y21)
+
+Land is taken from the GSI tiers (1 m > 5 m > 10 m) wherever they have data, also in the margin the map can move in and
+at the coarse levels. `tools/outside.py` makes every Norder-11 tile of the view (window + 10 km) from the same tiers;
+`pyramid.py` uses it where there are no finer children. The coastal rules (Y15, Y22) apply there too.
+
+Why: measured with `tools/check_steps.py` on the published Shiripa file, the tiles inside the Norder-13 tiles matched
+the source (median 0.00 m, p95 at most 0.11 m), while outside them they stood 6 to 9 m higher in the median (p95 17 to
+19 m): GLO-30 includes the forest canopy. That was the jagged line at the edge of the finest tiles.
+
+## Y29: Larger areas, and what else changed with them (2026-12-23, Hidenori: "enlarge and rebuild Yotei, Shiripa and Chikyu")
+
+- Windows: Yotei 30 km square (was 20), Chikyu and Shiripa 13 km square (were 7). The Shiripa window was centred too
+  far west: the cape (140.772° E) lay just outside it. It now holds the cape and central Yoichi.
+- The page reads each area's window and view from `documents/reports/<area>_inventory.json` (no numbers by hand).
+- Coast colours: the sea is 0 m, river surfaces sit at a few tens of centimetres, so blue ends at 0.4 to 0.6 m (was
+  0.3 to 1.5 m, which tinted the low plain at Yoichi like water).
+- `maplibre-gl-scale-hash` pinned at `406c8e5`: hfu/maplibre-gl-scale-hash#1 (scale from the camera when tilted over
+  terrain, so the URL reopens the view) and #2 (round like MapLibre's hash). Both pull requests are open; move the pin
+  to `main` after they are merged.
+- A wider region (Oshima Peninsula size) was raised and put off.

@@ -29,7 +29,7 @@ fs.writeFileSync(path.join(docs, '.nojekyll'), '');
 const version = (d) => JSON.parse(fs.readFileSync(path.join(d, 'package.json'), 'utf8')).version;
 const licence = (d) => { const f = fs.readdirSync(d).find((n) => /^(licen[sc]e|copying)/i.test(n)); return f ? fs.readFileSync(path.join(d, f), 'utf8').trim() : null; };
 let notice = '# Third-party notices\n\n`index.html` and `maplibre-gl-worker.mjs` contain the software below. Their licences are their own.\n\n' +
-  '- maplibre-gl-equaltiles (CC0-1.0) by yuiseki, commit 2d8c7ed\n- equat reader and core (CC0-1.0) by hfu, commit 08b47a1\n- maplibre-gl-scale-hash (CC0-1.0) by hfu, commit 4d44804\n\n';
+  '- maplibre-gl-equaltiles (CC0-1.0) by yuiseki, commit 2d8c7ed\n- equat reader and core (CC0-1.0) by hfu, commit 08b47a1\n- maplibre-gl-scale-hash (CC0-1.0) by hfu, commit 406c8e5\n\n';
 // every npm package that esbuild actually put into the file (MapLibre's own bundled libraries are listed in its licence file)
 const dirs = new Map();
 for (const input of Object.keys(out.metafile.inputs)) {

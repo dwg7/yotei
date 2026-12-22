@@ -1,7 +1,7 @@
 # Gives the coarser levels (Norder 5 to 12) a real value outside the finest tiles, from the sea tier
 # (GLO-30), and 0 where GLO-30 was not fetched. A viewer that stands a coarser tile in for a missing fine one then has
 # nothing to stretch outward from the edge of the data. The finest level is not changed.
-#   YOTEI_SITE=<site> /opt/homebrew/bin/python3 -I tools/fill_outside.py < /dev/null     (changes work_<site>/n5..n12)
+#   YOTEI_SITE=<site> .venv/bin/python -I tools/fill_outside.py < /dev/null     (changes work_<site>/n5..n12)
 import glob, importlib.util as iu, os, sys
 import numpy as np
 from osgeo import gdal
@@ -28,6 +28,19 @@ def glo30(lon, lat):
     v = (a[r0, c0] * (1 - fc) + a[r0, c0 + 1] * fc) * (1 - fr) + (a[r0 + 1, c0] * (1 - fc) + a[r0 + 1, c0 + 1] * fc) * fr
     return np.where(ok, v, 0.0).astype(np.float32)
 
+
+if os.environ.get("YOTEI_INPUTS"):
+    import outside  # noqa: E402
+    n = 0
+    for f in glob.glob(os.path.join(P["work"], "n12", "*.h.npy")):
+        ix, iy = map(int, os.path.basename(f).split(".")[0].split("_"))
+        h = np.load(f); m = np.isnan(h)
+        if not m.any():
+            continue
+        v = outside.tile(12, FACE, ix, iy)
+        take = m & ~np.isnan(v); h[take] = v[take]; n += int(take.sum())
+        np.save(f, h)
+    print(f"Norder 12: {n} margin pixels from the source tiers")
 
 for k in range(5, 13):
     filled = 0

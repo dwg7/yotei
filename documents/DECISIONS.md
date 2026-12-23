@@ -314,3 +314,13 @@ After the Chikyu and Yotei rebuild (same check): median 0.00 m at every level, i
   terrain, so the URL reopens the view) and #2 (round like MapLibre's hash). Both pull requests are open; move the pin
   to `main` after they are merged.
 - A wider region (Oshima Peninsula size) was raised and put off.
+
+## Y30: The larger areas are published (2026-12-23)
+
+- Uploaded files match the local ones (sizes, 32 ranges of 64 KiB per file, README); page at `6e17232`; no page errors on
+  desktop and phone sizes.
+- First view until the map is ready, medians of two series from this machine: Yotei 5.1 and 3.3 s, Chikyu 3.6 and 3.0 s,
+  Shiripa 4.2 and 3.6 s (38 to 43 range requests, 1.6 to 5 MB). Before: 3.1, 2.2, 2.4 s. The same file varies by 1 to 2 s
+  between runs and one 64 KiB range takes about 0.6 s to the first byte, so the effect of the larger files is not separated.
+- The thin east-west line on Yotei's south slope in 3D lies on a web-map tile edge (42.81152° N) and is not there from
+  straight above without 3D: drawn by the 3D terrain mesh, not in the data. Not fixed.

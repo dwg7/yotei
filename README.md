@@ -10,6 +10,8 @@ every place alike.
 **Status (2026-12-23): preparation.** Survey Act (測量法) use approval has been applied for and is pending.
 The data here may change or be withdrawn.
 
+Scope: the data covers three areas in Hokkaido; the use approval was applied for the whole country.
+
 - Demo: <https://dwg7.unopengis.org/yotei/>
 - Data: `https://data.source.coop/smartmaps/foil4gr1/yotei/<area>.equat` for `yotei`, `chikyu`, `shiripa`
 - Documents: [documents/](documents/README.md)

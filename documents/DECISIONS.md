@@ -324,3 +324,11 @@ After the Chikyu and Yotei rebuild (same check): median 0.00 m at every level, i
   between runs and one 64 KiB range takes about 0.6 s to the first byte, so the effect of the larger files is not separated.
 - The thin east-west line on Yotei's south slope in 3D lies on a web-map tile edge (42.81152° N) and is not there from
   straight above without 3D: drawn by the 3D terrain mesh, not in the data. Not fixed.
+
+## Y31: Scale control on the page (2026-12-23, Hidenori: "add the scale control we made")
+
+- `hfu/maplibre-gl-scale-denominator-control` at `7cbccf9` replaces the direct use of `maplibre-gl-scale-hash`: it shows
+  `1:N` above the scale bar, keeps the view in the URL, and a click goes to the nearest round scale.
+- The package was split from `maplibre-gl-scale-hash` before that library's pull requests 1 and 2 (scale under tilted
+  terrain; rounding like MapLibre) were merged. They are ported in
+  hfu/maplibre-gl-scale-denominator-control#3; move the pin to `main` after it is merged.

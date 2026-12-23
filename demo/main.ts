@@ -2,7 +2,7 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Protocol, EqualTilesArchive } from "../work/ext/plugin/build/index.js";
 import { open } from "@equat/reader";
-import { attachScaleHash } from "../work/ext/scale-hash/src/index";
+import { ScaleDenominatorControl } from "../work/ext/scale-control/src/index";
 import { APPROVAL_NUMBER, DATA_BASE, AREAS, REPO_URL, type Area } from "./config";
 
 maplibregl.setWorkerUrl(new URL("maplibre-gl-worker.mjs", location.href).href);
@@ -65,7 +65,7 @@ function setTerrainButton(on: boolean) {
   terrain = on;
   $("terrain").setAttribute("aria-pressed", String(on));
 }
-// The URL carries the view alone (maplibre-gl-scale-hash); the area follows from the
+// The URL carries the view alone (maplibre-gl-scale-denominator-control); the area follows from the
 // position. "#shiripa" and the like, the form used before, still open their area.
 function areaOfHash(): Area | undefined {
   const [first, lat, lon] = location.hash.slice(1).split("/");
@@ -94,11 +94,11 @@ async function show(a: Area) {
       maxBounds: [[west, south], [east, north]], attributionControl: false,
     });
     w.__map = map;
-    attachScaleHash(map, { mode: "scale" });
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
     map.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution:
       "国土地理院 基盤地図情報(数値標高モデル)を加工して作成 / GSI DEM, processed · produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved" }), "bottom-right");
     map.addControl(new maplibregl.ScaleControl(), "bottom-right"); // added after, so it sits above the attribution
+    map.addControl(new ScaleDenominatorControl(), "bottom-right"); // 1:25,000; keeps the URL hash; above the scale bar
     map.on("error", (e) => { (w.__log ??= []).push(String(e.error?.message ?? e)); });
     map.on("click", (e) => {
       const h = map.queryTerrainElevation(e.lngLat);

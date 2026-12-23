@@ -4,14 +4,15 @@
 These files may change or be withdrawn.
 
 Elevation of three areas in Hokkaido, resampled once onto EqualTiles A (HEALPix NESTED, authalic latitude, GRS80),
-Norder 5 to 13 (finest about 1.55 m), 512 x 512 per tile, `hpxd` version 2. Around each area the coarser levels
-carry Copernicus GLO-30.
+Norder 5 to 13 (finest about 1.55 m), 512 x 512 per tile, `hpxd` version 2. Each file also covers about 10 km around its area at a
+coarser level (Norder 11, about 6 m), from the same GSI sources; Copernicus GLO-30 is used only where GSI has no data
+(mainly the sea).
 
 | file | area | bytes | SHA-256 |
 |---|---|---|---|
-| `yotei.equat` | Mt. Yotei, about 20 km square (inland) | 48,165,540 | `02df1292fcc71294be3123babaaa4186bd73c3bb3e09ec78f5958ada5a703b7c` |
-| `chikyu.equat` | Cape Chikyu, Muroran, about 7 km square (coast) | 3,242,409 | `e1c7086a44e64517bc90210fb6c1823c93ed2626084850f614588ab84ca7cd6e` |
-| `shiripa.equat` | Mt. Shiripa, Yoichi, about 7 km square (coast) | 6,671,353 | `80ecf897450320b71a3135bbe5efb35bccbfbec80e48848adddcd0e293e7653f` |
+| `yotei.equat` | Mt. Yotei, about 30 km square (inland) | 141,235,890 | `25cb558505af16621f1be8c0a1a786f3d270d895b507f501d2882ceaa616d149` |
+| `chikyu.equat` | Cape Chikyu, Muroran, about 13 km square (coast) | 10,416,132 | `7929e7f6be34eafa02c847e4365178b288a1a77a0fcdd84cd242eb1ffe07dc03` |
+| `shiripa.equat` | Mt. Shiripa and Yoichi, about 13 km square (coast) | 28,632,316 | `49e2430cdead2c89779fa99443651c9c102dc9fb2c8d94b74bf607de5c72b734` |
 
 Format: [`.equat`](https://github.com/hfu/equat) (version 0.1 draft), one file per area, read with HTTP Range requests.
 The same area is overwritten when rebuilt; a different area gets a new name. The metadata of each file lists the

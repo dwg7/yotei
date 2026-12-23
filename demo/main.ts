@@ -39,8 +39,10 @@ function register(a: Area) {
   return p;
 }
 
+// At the coast the sea is 0 m, river surfaces in the laser data sit at a few tens of centimetres, and the plains behind are mostly above half a metre,
+// so blue ends at about half a metre. Inland areas show "no data" dark at the bottom of the scale.
 const colors = (coast: boolean): any => ["interpolate", ["linear"], ["elevation"],
-  -100, coast ? "#8fb4cf" : "#20261f", 0.3, coast ? "#8fb4cf" : "#20261f", 1.5, "#b9cfa0", 150, "#a9c48c", 450, "#d5cc94",
+  -100, coast ? "#8fb4cf" : "#20261f", coast ? 0.4 : 0.3, coast ? "#8fb4cf" : "#20261f", coast ? 0.6 : 1.5, "#b9cfa0", 150, "#a9c48c", 450, "#d5cc94",
   850, "#bd9d75", 1300, "#a78c80", 1900, "#f4f2ef"];
 
 const style = (a: Area): maplibregl.StyleSpecification => {
@@ -92,11 +94,7 @@ async function show(a: Area) {
       maxBounds: [[west, south], [east, north]], attributionControl: false,
     });
     w.__map = map;
-    // Seen from straight above, the URL carries a scale (#S25000/...). Tilted over terrain the scale at the screen centre
-    // depends on the height there and did not reopen the same view, so a tilted view is written with its zoom.
-    const tilted = location.hash.includes("/") ? Number(location.hash.split("/")[4] ?? 0) > 0 : a.pitch > 0;
-    const view = attachScaleHash(map, { mode: tilted ? "zoom" : "scale" });
-    map.on("moveend", () => view.setMode(map!.getPitch() > 0.5 ? "zoom" : "scale"));
+    attachScaleHash(map, { mode: "scale" });
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
     map.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution:
       "国土地理院 基盤地図情報(数値標高モデル)を加工して作成 / GSI DEM, processed · produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved" }), "bottom-right");

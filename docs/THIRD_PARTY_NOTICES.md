@@ -4,7 +4,8 @@
 
 - maplibre-gl-equaltiles (CC0-1.0) by yuiseki, commit 2d8c7ed
 - equat reader and core (CC0-1.0) by hfu, commit 08b47a1
-- maplibre-gl-scale-denominator-control (CC0-1.0) by hfu, commit 7cbccf9
+- maplibre-gl-scale-hash (CC0-1.0) by hfu, commit c3be88d
+- maplibre-gl-scale-denominator-control (CC0-1.0) by hfu, commit f3dd909
 
 ## fflate 0.8.4 (MIT)
 

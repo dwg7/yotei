@@ -332,3 +332,21 @@ After the Chikyu and Yotei rebuild (same check): median 0.00 m at every level, i
 - The package was split from `maplibre-gl-scale-hash` before that library's pull requests 1 and 2 (scale under tilted
   terrain; rounding like MapLibre) were merged. They are ported in
   hfu/maplibre-gl-scale-denominator-control#3; move the pin to `main` after it is merged.
+
+## Y32: Colours of the page (2026-12-23, Hidenori: "E, with weaker shade and a deeper sea")
+
+- Five candidates were drawn on the real data (the former ramp; shade only, as the Mapterhorn viewer does; MapLibre's
+  multidirectional example; Crameri's oleron; a Swiss-manner tint). Chosen: the Swiss-manner tint, own values (CC0).
+- Shade: MapLibre `multidirectional`, three directions, warm light and cool shade, exaggeration 0.4, translucent shadows.
+- Sea and rivers: `#14304a`, the water colour of `dorayaki`, as a second colour-relief layer above the shade (coastal
+  areas only), so the shade does not tint it: opaque up to 0.4 m, gone at 0.6 m.
+- Coastal low ground starts in lowland green from 0 m. (The dark "no data" colour stays inland only; at the coast it had
+  come through as grey patches below 1.5 m.)
+- Not checked: how the tint reads with colour-vision deficiencies.
+
+## Y33: Hash and scale control in their own packages (2026-12-23, Hidenori: "hash in hash, control in control")
+
+- The URL hash and the scale calculation come from `hfu/maplibre-gl-scale-hash` (main `c3be88d`, adds `setScale`); the
+  control comes from `hfu/maplibre-gl-scale-denominator-control` (main `f3dd909`), which uses the former. This replaces
+  the port in Y31: both pull requests 3 were merged by Hidenori, and the pins are on `main`.
+- Published together with the colours of Y32 (Hidenori: yes).

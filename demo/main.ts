@@ -39,11 +39,17 @@ function register(a: Area) {
   return p;
 }
 
-// At the coast the sea is 0 m, river surfaces in the laser data sit at a few tens of centimetres, and the plains behind are mostly above half a metre,
-// so blue ends at about half a metre. Inland areas show "no data" dark at the bottom of the scale.
+// Hypsometric tints in the Swiss manner (pale lowland greens, warm heights, warm light and cool shade from three
+// directions). Own values, CC0 like the code. Inland, 0 m means no data and shows dark; at the coast 0 m is the sea, painted
+// by the water layer below, and the low ground beside it is lowland green from the bottom.
+const LOW = "#a9c6a1";
 const colors = (coast: boolean): any => ["interpolate", ["linear"], ["elevation"],
-  -100, coast ? "#8fb4cf" : "#20261f", coast ? 0.4 : 0.3, coast ? "#8fb4cf" : "#20261f", coast ? 0.6 : 1.5, "#b9cfa0", 150, "#a9c48c", 450, "#d5cc94",
-  850, "#bd9d75", 1300, "#a78c80", 1900, "#f4f2ef"];
+  -100, coast ? LOW : "#20261f", 0.3, coast ? LOW : "#20261f", 1.5, LOW, 120, "#bfd3a4", 320, "#dcdcaa", 600, "#e6cf9c", 950, "#d3ae86",
+  1350, "#b9998f", 1650, "#d6cbc7", 1900, "#fbfaf7"];
+// The sea and the river surfaces in the laser data sit at 0 to a few tens of centimetres, the plains behind mostly above
+// half a metre. Water is painted over the shade, so that it keeps its own colour: the deep blue of dorayaki.
+const WATER = "#14304a";
+const water: any = ["interpolate", ["linear"], ["elevation"], -100, WATER, 0.4, WATER, 0.6, "rgba(20, 48, 74, 0)"];
 
 const style = (a: Area): maplibregl.StyleSpecification => {
   const dem = { type: "raster-dem" as const, url: `equaltiles://${a.id}`, tileSize: 512, encoding: "terrarium" as const, bounds: a.view };
@@ -53,7 +59,13 @@ const style = (a: Area): maplibregl.StyleSpecification => {
     layers: [
       { id: "bg", type: "background", paint: { "background-color": "#20261f" } },
       { id: "color", type: "color-relief", source: "dem", paint: { "color-relief-color": colors(a.coast) } } as any,
-      { id: "shade", type: "hillshade", source: "dem", paint: { "hillshade-exaggeration": 0.45, "hillshade-shadow-color": "#2a2f3a" } },
+      { id: "shade", type: "hillshade", source: "dem", paint: {
+        "hillshade-method": "multidirectional", "hillshade-exaggeration": 0.4,
+        "hillshade-illumination-direction": [315, 270, 0], "hillshade-illumination-altitude": [45, 30, 30],
+        "hillshade-highlight-color": ["#fff1c9", "#ffd9a0", "#ffffff"],
+        "hillshade-shadow-color": ["rgba(60, 72, 110, 0.7)", "rgba(85, 72, 110, 0.5)", "rgba(55, 95, 100, 0.5)"],
+      } } as any,
+      ...(a.coast ? [{ id: "water", type: "color-relief", source: "dem", paint: { "color-relief-color": water } } as any] : []),
     ],
     terrain: { source: "dem-terrain", exaggeration: 1 },
   };

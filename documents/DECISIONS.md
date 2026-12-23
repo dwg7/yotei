@@ -350,3 +350,11 @@ After the Chikyu and Yotei rebuild (same check): median 0.00 m at every level, i
   control comes from `hfu/maplibre-gl-scale-denominator-control` (main `f3dd909`), which uses the former. This replaces
   the port in Y31: both pull requests 3 were merged by Hidenori, and the pins are on `main`.
 - Published together with the colours of Y32 (Hidenori: yes).
+
+## Y34: Less washed-out ground (2026-12-23, Hidenori: "the ground looks a bit blown out"; chose D of four)
+
+- Cause: in MapLibre's `multidirectional` hillshade the light at 45 degrees gives flat ground a highlight too, a warm
+  white of about 14 %. A patch of flat plain read rgb(181,203,167) where the tint is rgb(169,197,161).
+- All three lights now stand at 30 degrees (flat ground shows the tint itself), the tints up to 600 m are a little deeper,
+  and the highlights are half transparent. The same patch reads rgb(152,185,142).
+- Compared by `work/white.mjs` (not in git): now; 30 degrees only; with deeper tints; with softer highlights (chosen).

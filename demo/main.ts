@@ -42,9 +42,11 @@ function register(a: Area) {
 // Hypsometric tints in the Swiss manner (pale lowland greens, warm heights, warm light and cool shade from three
 // directions). Own values, CC0 like the code. Inland, 0 m means no data and shows dark; at the coast 0 m is the sea, painted
 // by the water layer below, and the low ground beside it is lowland green from the bottom.
-const LOW = "#a9c6a1";
+// All three lights stand at 30 degrees: in multidirectional shading flat ground then gets no light or shade at all and shows
+// the tint itself (a light at 45 degrees lays a pale veil over it).
+const LOW = "#98ba8e";
 const colors = (coast: boolean): any => ["interpolate", ["linear"], ["elevation"],
-  -100, coast ? LOW : "#20261f", 0.3, coast ? LOW : "#20261f", 1.5, LOW, 120, "#bfd3a4", 320, "#dcdcaa", 600, "#e6cf9c", 950, "#d3ae86",
+  -100, coast ? LOW : "#20261f", 0.3, coast ? LOW : "#20261f", 1.5, LOW, 120, "#acc68e", 320, "#cdcd8e", 600, "#dcbd82", 950, "#d3ae86",
   1350, "#b9998f", 1650, "#d6cbc7", 1900, "#fbfaf7"];
 // The sea and the river surfaces in the laser data sit at 0 to a few tens of centimetres, the plains behind mostly above
 // half a metre. Water is painted over the shade, so that it keeps its own colour: the deep blue of dorayaki.
@@ -61,8 +63,8 @@ const style = (a: Area): maplibregl.StyleSpecification => {
       { id: "color", type: "color-relief", source: "dem", paint: { "color-relief-color": colors(a.coast) } } as any,
       { id: "shade", type: "hillshade", source: "dem", paint: {
         "hillshade-method": "multidirectional", "hillshade-exaggeration": 0.4,
-        "hillshade-illumination-direction": [315, 270, 0], "hillshade-illumination-altitude": [45, 30, 30],
-        "hillshade-highlight-color": ["#fff1c9", "#ffd9a0", "#ffffff"],
+        "hillshade-illumination-direction": [315, 270, 0], "hillshade-illumination-altitude": [30, 30, 30],
+        "hillshade-highlight-color": ["rgba(255, 241, 201, 0.5)", "rgba(255, 217, 160, 0.5)", "rgba(255, 255, 255, 0.4)"],
         "hillshade-shadow-color": ["rgba(60, 72, 110, 0.7)", "rgba(85, 72, 110, 0.5)", "rgba(55, 95, 100, 0.5)"],
       } } as any,
       ...(a.coast ? [{ id: "water", type: "color-relief", source: "dem", paint: { "color-relief-color": water } } as any] : []),

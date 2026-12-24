@@ -3,16 +3,22 @@
 **Status (2026-12-23): preparation.** Survey Act (測量法) use approval has been applied for and is pending.
 These files may change or be withdrawn.
 
-Elevation of three areas in Hokkaido, resampled once onto EqualTiles A (HEALPix NESTED, authalic latitude, GRS80),
+**Corrected on 2026-12-24.** In the files published before this date, the order within the 5 m and 10 m sources was
+reversed (DEM5C and 5B over DEM5A, DEM10B over DEM10A). Where they overlap, heights could be wrong by up to about 67 m
+(at Chikyu and Shiripa, and in the margin around Yotei). The three files published before are rebuilt; if you took a
+copy earlier, take them again.
+
+Elevation of four areas in Hokkaido, resampled once onto EqualTiles A (HEALPix NESTED, authalic latitude, GRS80),
 Norder 5 to 13 (finest about 1.55 m), 512 x 512 per tile, `hpxd` version 2. Each file also covers about 10 km around its area at a
 coarser level (Norder 11, about 6 m), from the same GSI sources; Copernicus GLO-30 is used only where GSI has no data
 (mainly the sea).
 
 | file | area | bytes | SHA-256 |
 |---|---|---|---|
-| `yotei.equat` | Mt. Yotei, about 30 km square (inland) | 141,235,890 | `25cb558505af16621f1be8c0a1a786f3d270d895b507f501d2882ceaa616d149` |
-| `chikyu.equat` | Cape Chikyu, Muroran, about 13 km square (coast) | 10,416,132 | `7929e7f6be34eafa02c847e4365178b288a1a77a0fcdd84cd242eb1ffe07dc03` |
-| `shiripa.equat` | Mt. Shiripa and Yoichi, about 13 km square (coast) | 28,632,316 | `49e2430cdead2c89779fa99443651c9c102dc9fb2c8d94b74bf607de5c72b734` |
+| `yotei.equat` | Mt. Yotei, about 30 km square (inland) | 141,228,655 | `d7d22c53800a058abcb79b267b2e9c47bfe4ec860aa7b698bb8014d6e9e301d7` |
+| `chikyu.equat` | Cape Chikyu, Muroran, about 13 km square (coast) | 10,636,576 | `c1f2eca3fa709be7119107328a6f9dddff08a4ff8017c6cadc89c3af56cab293` |
+| `shiripa.equat` | Mt. Shiripa and Yoichi, about 13 km square (coast) | 28,631,158 | `9c4a8e59f0df254355408dece6fbd379e2f81c0968cb43012f1fa6d812376318` |
+| `oshima.equat` | Oshima Peninsula (渡島半島), about 120 km by 150 km, without Okushiri (coast) | 1,271,885,032 | `18427f1bcf32e2d34dc506c98807fe0710e4bec3799dd6feb6e112d7c7ce5387` |
 
 Format: [`.equat`](https://github.com/hfu/equat) (version 0.1 draft), one file per area, read with HTTP Range requests.
 The same area is overwritten when rebuilt; a different area gets a new name. The metadata of each file lists the

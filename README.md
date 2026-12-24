@@ -10,19 +10,20 @@ every place alike.
 **Status (2026-12-23): preparation.** Survey Act (測量法) use approval has been applied for and is pending.
 The data here may change or be withdrawn.
 
-Scope: the data covers three areas in Hokkaido; the use approval was applied for the whole country.
+Scope: the data covers four areas in Hokkaido; the use approval was applied for the whole country.
 
 - Demo: <https://dwg7.unopengis.org/yotei/>
-- Data: `https://data.source.coop/smartmaps/foil4gr1/yotei/<area>.equat` for `yotei`, `chikyu`, `shiripa`
+- Data: `https://data.source.coop/smartmaps/foil4gr1/yotei/<area>.equat` for `yotei`, `chikyu`, `shiripa`, `oshima`
 - Documents: [documents/](documents/README.md)
 
 ## Areas
 
 | area | place | size |
 |---|---|---|
-| `yotei` | Mt. Yotei, about 20 km square | inland, 1 m data only |
-| `chikyu` | Cape Chikyu, Muroran, about 7 km square | coast |
-| `shiripa` | Mt. Shiripa, Yoichi, about 7 km square | coast |
+| `yotei` | Mt. Yotei, about 30 km square | inland |
+| `chikyu` | Cape Chikyu, Muroran, about 13 km square | coast |
+| `shiripa` | Mt. Shiripa, Yoichi, about 13 km square | coast |
+| `oshima` | Oshima Peninsula (渡島半島), about 120 km by 150 km, without Okushiri | coast |
 
 Finest level Norder 13 (about 1.55 m); elevation in `hpxd` version 2, readable by
 [maplibre-gl-equaltiles](https://github.com/yuiseki/maplibre-gl-equaltiles). Built with that plugin at commit `2d8c7ed`, `hfu/equat` at

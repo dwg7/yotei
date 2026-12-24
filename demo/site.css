@@ -33,3 +33,9 @@ a { color: var(--accent); }
 .maplibregl-ctrl-group button.maplibregl-ctrl-scale-denominator { color: #eef0ea; border-radius: 4px; }
 .maplibregl-ctrl-attrib { color: #222; font-size: 10px; line-height: 1.35; }
 .maplibregl-ctrl-attrib a { color: #234; }
+/* four areas on a narrow phone: tighter tabs, so the panel stays clear of the zoom buttons */
+@media (max-width: 374px) {
+  #panel { max-width: calc(100vw - 70px); padding: 8px; }
+  nav { gap: 4px; }
+  .seg button, #terrain { padding: 3px 5px; font-size: 12px; }
+}

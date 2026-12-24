@@ -1,8 +1,11 @@
 # Which editions of the source data an area was made from, and whether a source folder now holds newer ones.
 # The GSI file names carry the edition date: FG-GML-<mesh>-<product>-<yyyymmdd>.tif.
 #   /opt/homebrew/bin/python3 -I tools/editions.py <source folder> < /dev/null
-# compares the files behind the three published areas with the files in <source folder>/<tier>/.
+# compares, for every area, the files it was made from with the files <source folder>'s bounds.csv would now give.
 import json, os, re, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import select_sources  # noqa: E402
 
 NAME = re.compile(r"^(.*)-(\d{8})\.tif$")
 
@@ -20,29 +23,20 @@ def of(inv):
     return out
 
 
-def newer(inv, folder):
-    """{tier: [(old file, new file)]} where the folder has a later edition of the same mesh and product."""
+def changes(inv, folder):
+    """{tier: (files the area would now use and did not, files it used and would not)}: new editions and new cells."""
+    now = select_sources.select(folder, inv["window_lonlat"], inv["summit_lonlat"][1])
     out = {}
-    for tier, v in inv["sources"].items():
-        d = os.path.join(folder, tier)
-        latest = {}
-        for fn in os.listdir(d) if os.path.isdir(d) else []:
-            m = NAME.match(fn)
-            if m and m.group(2) > latest.get(m.group(1), ("", ""))[0]:
-                latest[m.group(1)] = (m.group(2), fn)
-        pairs = []
-        for fn in v["files"]:
-            m = NAME.match(fn)
-            if m and latest.get(m.group(1), ("", ""))[0] > m.group(2):
-                pairs.append((fn, latest[m.group(1)][1]))
-        out[tier] = pairs
+    for tier, (listed, _) in now.items():
+        old = set(inv["sources"][tier]["files"])
+        out[tier] = (sorted(set(listed) - old), sorted(old - set(listed)))
     return out
 
 
 if __name__ == "__main__":
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    for area in ("yotei", "chikyu", "shiripa"):
+    for area in ("yotei", "chikyu", "shiripa", "oshima"):
         inv = json.load(open(os.path.join(root, "documents", "reports", f"{area}_inventory.json")))
-        found = newer(inv, sys.argv[1])
+        found = changes(inv, sys.argv[1])
         print(area, "editions used:", of(inv))
-        print(area, "files with a newer edition:", {t: len(p) for t, p in found.items()})
+        print(area, "files added / gone:", {t: (len(a), len(g)) for t, (a, g) in found.items()})

@@ -4,7 +4,7 @@
 # coordinates (x, y) is an area-weighted mean. Tiers are filled by priority (1 m > 5 m > 10 m > sea), per pixel,
 # with no seam blending yet (to be compared with the bridge's blend in S4).
 # Run: /opt/homebrew/bin/python3 -I tools/resample.py --order 13 --ss 3 --workers 4 [--limit N] [--out work/n13]
-import argparse, importlib.util, json, os, sys, time
+import argparse, importlib.util, json, os, re, sys, time
 import numpy as np
 from osgeo import gdal
 gdal.UseExceptions()
@@ -19,15 +19,30 @@ eq = importlib.util.module_from_spec(spec); spec.loader.exec_module(eq)
 TIERS = ["jpnational1", "jpnational5", "jpnational10", "jpnationalsea"]   # priority order; lineage code = index + 1
 NODATA = -9999.0
 _vrts = {}
+GSI_NAME = re.compile(r"-DEM(?:1|5|10)([ABC])-(\d{8})\.tif$", re.I)
+
+
+def mosaic_order(path):
+    """Sort key for one GSI tier's mosaic. gdalbuildvrt lets the later file win where files overlap, so the worse
+    product comes first (C, then B, then A) and, within one product, the older edition (Y36)."""
+    m = GSI_NAME.search(os.path.basename(path))
+    if not m:
+        raise ValueError(f"cannot rank this file name: {path}")
+    return "CBA".index(m[1].upper()), m[2], path
 
 
 def vrt(tier):
     if tier not in _vrts:
         d = os.path.join(P["inputs"], tier)
-        files = sorted(os.path.join(d, f) for f in os.listdir(d) if f.endswith(".tif"))
+        files = sorted((os.path.join(d, f) for f in os.listdir(d) if f.endswith(".tif")),
+                       key=None if tier == "jpnationalsea" else mosaic_order)
         path = os.path.join("/vsimem", f"{tier}_{os.getpid()}.vrt")
         opts = {"srcNodata": NODATA, "VRTNodata": NODATA} if tier != "jpnationalsea" else {}
-        _vrts[tier] = gdal.BuildVRT(path, files, **opts)
+        ds = gdal.BuildVRT(path, files, **opts)
+        left_out = set(files) - set(ds.GetFileList())      # gdalbuildvrt only warns when it skips a file
+        if left_out:
+            raise RuntimeError(f"{tier}: not in the mosaic: {sorted(left_out)[:5]}")
+        _vrts[tier] = ds
     return _vrts[tier]
 
 

@@ -84,10 +84,16 @@ function setTerrainButton(on: boolean) {
 function areaOfHash(): Area | undefined {
   const [first, lat, lon] = location.hash.slice(1).split("/");
   if (lon === undefined) return AREAS.find((a) => a.id === first);
-  return AREAS.find(({ view: [w, s, e, n] }) => +lon >= w && +lon <= e && +lat >= s && +lat <= n);
+  // the margins (view) overlap, so the data windows are asked first
+  const has = ([w, s, e, n]: Area["view"]) => +lon >= w && +lon <= e && +lat >= s && +lat <= n;
+  return AREAS.find((a) => has(a.bounds)) ?? AREAS.find((a) => has(a.view));
 }
 
+let request = 0;       // the latest choice of area: a slower, earlier load must not take the map from it
+let failed = false;    // the current area did not load: its tab tries again
 async function show(a: Area) {
+  const mine = ++request;
+  failed = false;
   $("panel").classList.add("loading");
   $("info").textContent = "";
   $("readout").hidden = $("error").hidden = true;
@@ -99,6 +105,7 @@ async function show(a: Area) {
     const t0 = performance.now();
     const [west, south, east, north] = a.view;
     const meta = await register(a);
+    if (mine !== request) return;
     map?.remove();
     map = undefined;
     // the old form (or nothing) is no view: drop it, so the new map starts from the area's own camera
@@ -126,6 +133,10 @@ async function show(a: Area) {
       $("info").textContent = `${a.id}.equat ${(meta.bytes / 1e6).toFixed(1)} MB · ${(w.__idleMs / 1000).toFixed(1)} s` + (meta.warnings.length ? ` · ${meta.warnings.join("; ")}` : "");
     });
   } catch (err) {
+    if (mine !== request) return;
+    failed = true;
+    map?.remove();     // not the previous area under the new tab
+    map = undefined;
     $("panel").classList.remove("loading");
     $("error").textContent = t("読み込めませんでした", "Could not load") + ` ${a.id}.equat: ${String(err)}`;
     $("error").hidden = false;
@@ -139,7 +150,7 @@ for (const a of AREAS) {
   b.textContent = t(...a.tab);
   b.title = t(a.ja, a.en);
   b.onclick = () => {
-    if (a === current) return;
+    if (a === current && !failed) return;
     current = a;
     history.replaceState(null, "", location.pathname + location.search);
     void show(a);

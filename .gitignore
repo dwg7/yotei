@@ -13,3 +13,4 @@ __pycache__/
 dist/
 CLAUDE.local.md
 local.env
+old/

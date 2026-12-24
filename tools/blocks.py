@@ -8,8 +8,9 @@
 #   YOTEI_SITE=hokkaido .venv/bin/python -I tools/blocks.py encode [--only lon,lat ...]
 #   YOTEI_SITE=hokkaido .venv/bin/python -I tools/blocks.py bundle
 # build resamples and blends; encode also makes Norder 5 and 6; with --only just the blocks holding those points.
-import argparse, csv, importlib.util as iu, json, math, os, shutil, sys, time
+import argparse, csv, fcntl, importlib.util as iu, json, math, os, shutil, sys, time
 import multiprocessing as mp
+from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -47,17 +48,34 @@ def key(t):
     return f"{t[0]}_{t[1]}"
 
 
+def workers(*init):
+    """a pool that raises when a worker is killed (multiprocessing.Pool would wait for it for ever)"""
+    return ProcessPoolExecutor(WORKERS, mp.get_context("spawn"), *init)
+
+
+def degree_cells(eq, tiles):
+    """the 1 degree cells (west, south) that the tiles reach into"""
+    t = np.array(sorted(tiles)); out = set()
+    for dx in (0, 0.5, 1):
+        for dy in (0, 0.5, 1):
+            lo, la = eq.xyf_to_lonlat(np.full(len(t), FACE), (t[:, 0] + dx) / 2 ** 13, (t[:, 1] + dy) / 2 ** 13)
+            for m in (-0.002, 0.002):
+                out.update(zip(np.floor(lo + m).astype(int).tolist(), np.floor(la + m).astype(int).tolist()))
+    return out
+
+
 def plan():
     eq = load("eqhealpix")
     store = os.environ["YOTEI_SOURCE_STORE"]
     files, land = {}, set()
-    for tier in TIERS:
+    for tier in TIERS:                          # the sea tier comes last: its files are the ones under the tiles
         files[tier] = []
+        cells = degree_cells(eq, ring(land)) if tier == "jpnationalsea" else set()
         d = os.path.join(P["inputs"], tier); os.makedirs(d, exist_ok=True)
         with open(os.path.join(store, tier, "bounds.csv")) as fh:
             for r in csv.DictReader(fh):
                 w, s = lonlat(float(r["left"]), float(r["bottom"])); e, n = lonlat(float(r["right"]), float(r["top"]))
-                if not area((w + e) / 2, (s + n) / 2):
+                if not area((w + e) / 2, (s + n) / 2) and (round(w), round(s)) not in cells:
                     continue
                 src = os.path.join(store, tier, r["filename"])
                 if not os.path.exists(src):
@@ -74,7 +92,11 @@ def plan():
         print(tier, len(files[tier]), "files", flush=True)
     tiles = sorted(ring(land))
     os.makedirs(WORK, exist_ok=True)
-    json.dump({"face": FACE, "tiles": tiles, "files": files}, open(os.path.join(WORK, "plan.json"), "w"))
+    new = json.dumps({"face": FACE, "tiles": tiles, "files": files}); path = os.path.join(WORK, "plan.json")
+    if os.path.isdir(os.path.join(WORK, "done")) and (not os.path.exists(path) or open(path).read() != new):
+        sys.exit(f"the plan has changed, and {WORK} holds blocks of the old one: move that folder away first")
+    with open(path, "w") as fh:
+        fh.write(new)
     print(f"{len(land)} tiles with GSI files, {len(tiles)} with the ring, {len({(x // SPAN, y // SPAN) for x, y in tiles})} blocks")
 
 
@@ -184,11 +206,11 @@ def build(p, blocks):
         files = block_files(p, b)
         tmp = os.path.join(WORK, "tmp", key(b)); shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
         t0 = time.time()
-        with mp.get_context("spawn").Pool(WORKERS, init_resample, (files,)) as pool:
-            list(pool.imap_unordered(resample_job, [(x, y, tmp) for x, y in need], chunksize=2))
+        with workers(init_resample, (files,)) as pool:
+            list(pool.map(resample_job, [(x, y, tmp) for x, y in need], chunksize=2))
         t1 = time.time(); peak = used(tmp)
-        with mp.get_context("spawn").Pool(WORKERS) as pool:
-            list(pool.imap_unordered(blend_job, [(x, y, tmp) for x, y in sorted(own)], chunksize=2))
+        with workers() as pool:
+            list(pool.map(blend_job, [(x, y, tmp) for x, y in sorted(own)], chunksize=2))
         grids = finest(own)
         for _ in range(13 - BLOCK):
             grids = parents(grids)
@@ -240,7 +262,7 @@ def encode(p, blocks):
         for d in ("hpxd", "dec"):
             shutil.rmtree(os.path.join(WORK, d), ignore_errors=True)
         mark("top", built=made)
-    with mp.get_context("spawn").Pool(WORKERS) as pool:
+    with workers() as pool:
         six = parents(raw); five = parents(six)
         for k, grids in ((5, five), (6, six)):      # top down: a child is predicted from the decoded parent
             fill(grids, k, fo, eq); save_level(grids, k); encode_level(pool, bb, k, grids)
@@ -316,6 +338,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("step", choices=["plan", "build", "encode", "bundle"]); ap.add_argument("--only", nargs="*")
     a = ap.parse_args()
+    os.makedirs(WORK, exist_ok=True)
+    lock = open(os.path.join(WORK, "lock"), "w")    # held until this process ends
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        sys.exit(f"another blocks.py is at work in {WORK}")
     if a.step == "plan":
         plan()
     else:

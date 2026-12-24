@@ -8,7 +8,7 @@
 # pixel. Stored as raw DEFLATE. Height = round(prediction * div) / div + q * (2 tol + 1) / div; the prediction is the
 # parent quadrant stretched 2x bilinearly (pixel centres aligned); 0 where a parent neighbour is invalid; a root tile
 # has no prediction (height = q * step); an invalid pixel shows the unrounded prediction (root: 0).
-import json, struct, zlib
+import json, os, struct, zlib
 import numpy as np
 
 W = 512
@@ -137,12 +137,13 @@ def _varint(v):
 
 
 def write_pmtiles(path, tiles, metadata, bounds, zoom_range):
-    """tiles: dict {(z, x, y): bytes}. One root directory (uncompressed), clustered, tile data without compression."""
+    """tiles: dict {(z, x, y): bytes, or the path of a file holding them}. One root directory (uncompressed), clustered, tile data without compression."""
     items = sorted((tile_id(z, x, y), data) for (z, x, y), data in tiles.items())
     entries, offset = [], 0
     for tid, data in items:
-        entries.append((tid, offset, len(data)))
-        offset += len(data)
+        size = os.path.getsize(data) if isinstance(data, str) else len(data)
+        entries.append((tid, offset, size))
+        offset += size
     d = bytearray(_varint(len(entries)))
     last = 0
     for tid, _, _ in entries:
@@ -170,5 +171,9 @@ def write_pmtiles(path, tiles, metadata, bounds, zoom_range):
     with open(path, "wb") as fh:
         fh.write(hdr); fh.write(root); fh.write(meta)
         for _, data in items:
-            fh.write(data)
+            if isinstance(data, str):
+                with open(data, "rb") as part:
+                    fh.write(part.read())
+            else:
+                fh.write(data)
     return len(root), len(meta), offset

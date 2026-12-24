@@ -400,3 +400,20 @@ After the Chikyu and Yotei rebuild (same check): median 0.00 m at every level, i
 ## Y37: pull requests are reviewed and merged by the agent (2026-12-24, Hidenori)
 
 - From "merge after a check" to "be wrong early, fix early". The rule and its limits are in `CLAUDE.md`.
+
+## Y38: Hokkaido with the Northern Territories, built block by block (2026-12-24, Hidenori: build it; prototype first)
+
+- One file for the whole of Hokkaido up to Etorofu (`hokkaido`); the four smaller areas are to be retired once it is
+  published and checked.
+- A rectangle around it would be about 810,000 finest tiles, mostly sea. `tools/blocks.py` takes the tiles with GSI files
+  under them and one ring around: 178,792 tiles in 85 blocks (Norder-7 tiles). A block resamples one tile beyond itself,
+  so the seam rule sees what a one-piece build would; layers are removed after blending. No margin step: there is no GSI
+  land outside the tiles, and the coarser levels are filled from GLO-30 as before.
+- Sources are read where they are (links in `inputs_hokkaido/`). Within a block the mosaics of the GSI tiers get a fixed
+  grid. The PMTiles writer now reads the tiles from files, so they are not all held in memory.
+- Prototype (measured; blocks 72_56 and 71_56 of the Oshima Peninsula and 85_50 on Etorofu, 8,995 finest tiles):
+  resampling and seam rule 49 min, encoding 11 min, 463 MB, peak memory about 6 GB. Against the one-piece Oshima build:
+  9 pixels of the finest tiles differ by more than 1 cm (at most 15 cm), none in the tiles on a block edge.
+- Whole area, from these figures (estimate): about 20 h, about 220 GB of disk at most, one file of about 9 GB.
+- Etorofu and most of the far east have 10 m data only.
+

@@ -15,6 +15,20 @@ sh tools/make_area.sh oshima  140.475,42.05    60x75   # half widths east-west x
 node tools/build_docs.mjs                # demo/ -> docs/
 ```
 
+A large area (Hokkaido) is built block by block instead (Y38). Each step skips what is already done, so it can be run
+again after a stop:
+
+```sh
+export YOTEI_SITE=hokkaido
+YOTEI_SOURCE_STORE=<source folder> .venv/bin/python -I tools/blocks.py plan
+/opt/homebrew/bin/python3 -I tools/check_order.py inputs_hokkaido < /dev/null
+.venv/bin/python -I tools/blocks.py build  < /dev/null
+.venv/bin/python -I tools/blocks.py encode < /dev/null
+.venv/bin/python -I tools/blocks.py bundle < /dev/null
+node work/ext/equat/packages/writer/dist/cli.js pack out_hokkaido -o dist/hokkaido.equat --bbox <bounds printed by bundle>
+node work/ext/equat/packages/writer/dist/cli.js verify dist/hokkaido.equat --against out_hokkaido
+```
+
 Each run starts from empty folders: what an earlier run left is moved to `old/` (delete it by hand when no longer
 wanted). A file keeps its name in `dist/` only after `equat verify`. After building, `tools/readme_sums.py` writes sizes
 and SHA-256 into `source-coop/README.md`; `tools/upload.sh` refuses a file that differs from it.

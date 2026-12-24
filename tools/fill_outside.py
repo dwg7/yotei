@@ -22,7 +22,7 @@ def sea():
     if _sea is None:
         ds = gdal.BuildVRT("", sorted(glob.glob(os.path.join(os.environ["YOTEI_SEA"], "*.tif"))))
         x0, dx, _, y0, _, dy = ds.GetGeoTransform()
-        _sea = ds.GetRasterBand(1).ReadAsArray().astype(np.float32), x0, dx, y0, dy
+        _sea = ds.GetRasterBand(1).ReadAsArray(buf_type=gdal.GDT_Float32), x0, dx, y0, dy
     return _sea
 
 

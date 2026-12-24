@@ -58,6 +58,13 @@ def vrt(tier):
 
 
 def sample_tier(tier, lon, lat):
+    """Samples of one tier. When the files are a part of a tier (FILES), sea without a GLO-30 file is 0 m: a hole in
+    the mosaic reads 0 but beyond its edge there is nothing, and that edge differs from block to block."""
+    out = _sample(tier, lon, lat)
+    return np.where(np.isnan(out), 0, out).astype(np.float32) if FILES is not None and tier == "jpnationalsea" else out
+
+
+def _sample(tier, lon, lat):
     """Bilinear samples of one tier at (lon, lat) arrays (same shape). Returns float32 array, NaN where no data."""
     ds = vrt(tier)
     if ds is None:

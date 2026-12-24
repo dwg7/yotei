@@ -396,3 +396,7 @@ After the Chikyu and Yotei rebuild (same check): median 0.00 m at every level, i
   (margin up to 25 m), chikyu finest 2.6% (up to 64 m), shiripa finest 3,182 (up to 40 m, margin 67 m), oshima finest
   0.04% (up to 64 m, margin 55 m). Level steps: median 0.00 m, p95 at most 0.14 m (oshima from a sample of 40 tiles
   per level). Oshima took 4 h 31 min; its summits are within 1.1 m of the finest source around them.
+
+## Y37: pull requests are reviewed and merged by the agent (2026-12-24, Hidenori)
+
+- From "merge after a check" to "be wrong early, fix early". The rule and its limits are in `CLAUDE.md`.

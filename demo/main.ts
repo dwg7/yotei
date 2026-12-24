@@ -169,7 +169,8 @@ $("about").onclick = () => {
   $("about").setAttribute("aria-expanded", String(open));
 };
 $("about").title = t("このサイトについて", "About");
-$("terrain").title = t("地形の立体表示", "3D terrain");
+$("terrain").textContent = t("傾ける", "Tilt");
+$("terrain").title = t("地形を傾けて表示", "Tilt the terrain");
 $("lead").textContent = t(
   "地理院の標高を、面積が等しいタイル(EqualTiles)に一度だけ再標本化した試作。範囲の外は粗いデータ(GLO-30)。地図をクリックすると標高。",
   "A prototype: GSI elevation resampled once onto equal-area tiles (EqualTiles). Coarse GLO-30 outside each area. Click the map for a height.");

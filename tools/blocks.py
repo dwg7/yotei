@@ -229,6 +229,17 @@ def encode(p, blocks):
     os.environ.setdefault("YOTEI_SEA", os.path.join(P["inputs"], "jpnationalsea"))
     fo = load("fill_outside")
     raw = {tuple(map(int, f.split(".")[0].split("_"))): os.path.join(WORK, "n7raw", f) for f in os.listdir(os.path.join(WORK, "n7raw"))}
+    # Norder 5 and 6 are made from the blocks built so far, and every block is predicted from them: when that set of
+    # blocks has changed (a prototype first, then the whole area), what was encoded before is encoded again
+    top = os.path.join(WORK, "done", "top")
+    made = sorted(f for f in os.listdir(os.path.join(WORK, "done")) if f.startswith("build_"))
+    if not os.path.exists(top) or json.load(open(top))["built"] != made:
+        for f in os.listdir(os.path.join(WORK, "done")):
+            if f.startswith("encode_"):
+                os.remove(done(f))
+        for d in ("hpxd", "dec"):
+            shutil.rmtree(os.path.join(WORK, d), ignore_errors=True)
+        mark("top", built=made)
     with mp.get_context("spawn").Pool(WORKERS) as pool:
         six = parents(raw); five = parents(six)
         for k, grids in ((5, five), (6, six)):      # top down: a child is predicted from the decoded parent

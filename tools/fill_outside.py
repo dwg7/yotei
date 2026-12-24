@@ -13,14 +13,22 @@ import eqhealpix as eq  # noqa: E402
 sp = iu.spec_from_file_location("site_", os.path.join(root, "tools", "site.py")); st = iu.module_from_spec(sp); sp.loader.exec_module(st)
 P = st.paths(root)
 FACE, W = 1, 512
-srcs = sorted(glob.glob(os.path.join(os.environ["YOTEI_SEA"], "*.tif")))
-ds = gdal.BuildVRT("", srcs)
-a = ds.GetRasterBand(1).ReadAsArray().astype(np.float32)
-x0, dx, _, y0, _, dy = ds.GetGeoTransform()
+_sea = None
+
+
+def sea():
+    """the GLO-30 files named by YOTEI_SEA as one array, read once"""
+    global _sea
+    if _sea is None:
+        ds = gdal.BuildVRT("", sorted(glob.glob(os.path.join(os.environ["YOTEI_SEA"], "*.tif"))))
+        x0, dx, _, y0, _, dy = ds.GetGeoTransform()
+        _sea = ds.GetRasterBand(1).ReadAsArray().astype(np.float32), x0, dx, y0, dy
+    return _sea
 
 
 def glo30(lon, lat):
     """Bilinear GLO-30 height; 0 outside the fetched files."""
+    a, x0, dx, y0, dy = sea()
     c = (lon - x0) / dx - 0.5; r = (lat - y0) / dy - 0.5
     ok = (c >= 0) & (r >= 0) & (c < a.shape[1] - 1) & (r < a.shape[0] - 1)
     c0 = np.where(ok, c, 0).astype(int); r0 = np.where(ok, r, 0).astype(int)
@@ -29,29 +37,30 @@ def glo30(lon, lat):
     return np.where(ok, v, 0.0).astype(np.float32)
 
 
-if os.environ.get("YOTEI_INPUTS"):
-    import outside  # noqa: E402
-    n = 0
-    for f in glob.glob(os.path.join(P["work"], "n12", "*.h.npy")):
-        ix, iy = map(int, os.path.basename(f).split(".")[0].split("_"))
-        h = np.load(f); m = np.isnan(h)
-        if not m.any():
-            continue
-        v = outside.tile(12, FACE, ix, iy)
-        take = m & ~np.isnan(v); h[take] = v[take]; n += int(take.sum())
-        np.save(f, h)
-    print(f"Norder 12: {n} margin pixels from the source tiers")
+if __name__ == "__main__":
+    if os.environ.get("YOTEI_INPUTS"):
+        import outside  # noqa: E402
+        n = 0
+        for f in glob.glob(os.path.join(P["work"], "n12", "*.h.npy")):
+            ix, iy = map(int, os.path.basename(f).split(".")[0].split("_"))
+            h = np.load(f); m = np.isnan(h)
+            if not m.any():
+                continue
+            v = outside.tile(12, FACE, ix, iy)
+            take = m & ~np.isnan(v); h[take] = v[take]; n += int(take.sum())
+            np.save(f, h)
+        print(f"Norder 12: {n} margin pixels from the source tiers")
 
-for k in range(5, 13):
-    filled = 0
-    for f in glob.glob(os.path.join(P["work"], f"n{k}", "*.h.npy")):
-        ix, iy = map(int, os.path.basename(f).split(".")[0].split("_"))
-        h = np.load(f); m = np.isnan(h)
-        if not m.any():
-            continue
-        rows, cols = np.nonzero(m)
-        lon, lat = eq.pixel_lonlat(k, FACE, ix, iy, W, cols, rows)
-        lon = np.where(lon > 180, lon - 360, lon)
-        h[m] = glo30(lon, lat); filled += int(m.sum())
-        np.save(f, h)
-    print(f"Norder {k}: filled {filled} pixels")
+    for k in range(5, 13):
+        filled = 0
+        for f in glob.glob(os.path.join(P["work"], f"n{k}", "*.h.npy")):
+            ix, iy = map(int, os.path.basename(f).split(".")[0].split("_"))
+            h = np.load(f); m = np.isnan(h)
+            if not m.any():
+                continue
+            rows, cols = np.nonzero(m)
+            lon, lat = eq.pixel_lonlat(k, FACE, ix, iy, W, cols, rows)
+            lon = np.where(lon > 180, lon - 360, lon)
+            h[m] = glo30(lon, lat); filled += int(m.sum())
+            np.save(f, h)
+        print(f"Norder {k}: filled {filled} pixels")

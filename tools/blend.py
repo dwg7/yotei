@@ -98,16 +98,9 @@ def blend(layers, h):
     return np.where(np.isnan(comp), h, comp).astype(np.float32), np.concatenate(offs)
 
 
-def main():
-    import importlib.util as iu
-    sp = iu.spec_from_file_location("site_", os.path.join(root, "tools", "site.py")); site = iu.module_from_spec(sp); sp.loader.exec_module(site)
-    P = site.paths(root)
-    src = os.path.join(P["work"], "n13L"); out = os.path.join(P["work"] + SUFFIX, "n13")
-    shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
-    tiles = sorted(tuple(map(int, os.path.basename(f).split(".")[0].split("_"))) for f in glob.glob(os.path.join(src, "*.h.npy")))
-    have = set(tiles)
-
-    def window(ix, iy, name, fill, halo):
+def blend_tile(src, ix, iy):
+    """(height, lineage) of one tile from the layers in src, looking one tile around it (HALO)"""
+    def window(name, fill, halo):
         a = np.full((W + 2 * halo, W + 2 * halo), fill, dtype=np.float32)
         for dy in (-1, 0, 1):
             for dx in (-1, 0, 1):
@@ -119,17 +112,30 @@ def main():
                 a[ys, xs] = np.load(f, mmap_mode="r")[ys.start - y0:ys.stop - y0, xs.start - x0:xs.stop - x0]
         return a
 
+    h = np.load(os.path.join(src, f"{ix}_{iy}.h.npy")); l = np.load(os.path.join(src, f"{ix}_{iy}.l.npy"))
+    layers = {t: window(f"t{t}", np.nan, HALO) for t in (1, 2, 3)}
+    if sum((~np.isnan(a)).any() for a in layers.values()) > 1 or (l == 4).any():   # also 1 m and sea only (Y22)
+        hw = window("h", np.nan, HALO)
+        lw = window("l", 0, HALO).astype(np.uint8)
+        layers, hw, lw = apply_fringe(layers, hw, lw, window("t4", np.nan, HALO))
+        res, _ = blend(layers, hw)
+        h = res[HALO:HALO + W, HALO:HALO + W].copy()
+        l = lw[HALO:HALO + W, HALO:HALO + W].copy()
+    return h, l
+
+
+def main():
+    import importlib.util as iu
+    sp = iu.spec_from_file_location("site_", os.path.join(root, "tools", "site.py")); site = iu.module_from_spec(sp); sp.loader.exec_module(site)
+    P = site.paths(root)
+    src = os.path.join(P["work"], "n13L"); out = os.path.join(P["work"] + SUFFIX, "n13")
+    shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
+    tiles = sorted(tuple(map(int, os.path.basename(f).split(".")[0].split("_"))) for f in glob.glob(os.path.join(src, "*.h.npy")))
+    have = set(tiles)
+
     t0 = time.time()
     for i, (ix, iy) in enumerate(tiles):
-        h = np.load(os.path.join(src, f"{ix}_{iy}.h.npy")); l = np.load(os.path.join(src, f"{ix}_{iy}.l.npy"))
-        layers = {t: window(ix, iy, f"t{t}", np.nan, HALO) for t in (1, 2, 3)}
-        if sum((~np.isnan(a)).any() for a in layers.values()) > 1 or (l == 4).any():   # also 1 m and sea only (Y22)
-            hw = window(ix, iy, "h", np.nan, HALO)
-            lw = window(ix, iy, "l", 0, HALO).astype(np.uint8)
-            layers, hw, lw = apply_fringe(layers, hw, lw, window(ix, iy, "t4", np.nan, HALO))
-            res, _ = blend(layers, hw)
-            h = res[HALO:HALO + W, HALO:HALO + W].copy()
-            l = lw[HALO:HALO + W, HALO:HALO + W].copy()
+        h, l = blend_tile(src, ix, iy)
         np.save(os.path.join(out, f"{ix}_{iy}.h.npy"), h); np.save(os.path.join(out, f"{ix}_{iy}.l.npy"), l)
     shutil.copyfile(P["inventory"], os.path.join(P["work"] + SUFFIX, "inventory.json"))
     print(f"blended {len(tiles)} tiles in {time.time() - t0:.0f} s -> {out}")

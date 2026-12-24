@@ -19,6 +19,9 @@ eq = importlib.util.module_from_spec(spec); spec.loader.exec_module(eq)
 TIERS = ["jpnational1", "jpnational5", "jpnational10", "jpnationalsea"]   # priority order; lineage code = index + 1
 NODATA = -9999.0
 _vrts = {}
+FILES = None   # {tier: [paths]} when a caller (tools/blocks.py) gives the files itself instead of P["inputs"]
+# the source grids (degrees); fixed for a part of a tier's files, so that every part samples the same grid
+STEP = {"jpnational1": 1 / 90000, "jpnational5": 1 / 18000, "jpnational10": 1 / 9000}
 GSI_NAME = re.compile(r"-DEM(?:1|5|10)([ABC])-(\d{8})\.tif$", re.I)
 
 
@@ -33,11 +36,19 @@ def mosaic_order(path):
 
 def vrt(tier):
     if tier not in _vrts:
-        d = os.path.join(P["inputs"], tier)
-        files = sorted((os.path.join(d, f) for f in os.listdir(d) if f.endswith(".tif")),
-                       key=None if tier == "jpnationalsea" else mosaic_order)
+        if FILES is None:
+            d = os.path.join(P["inputs"], tier)
+            found = [os.path.join(d, f) for f in os.listdir(d) if f.endswith(".tif")]
+        else:
+            found = FILES[tier]
+        files = sorted(found, key=None if tier == "jpnationalsea" else mosaic_order)
+        if FILES is not None and not files:
+            _vrts[tier] = None
+            return None
         path = os.path.join("/vsimem", f"{tier}_{os.getpid()}.vrt")
         opts = {"srcNodata": NODATA, "VRTNodata": NODATA} if tier != "jpnationalsea" else {}
+        if FILES is not None and tier in STEP:
+            opts.update(resolution="user", xRes=STEP[tier], yRes=STEP[tier], targetAlignedPixels=True)
         ds = gdal.BuildVRT(path, files, **opts)
         left_out = set(files) - set(ds.GetFileList())      # gdalbuildvrt only warns when it skips a file
         if left_out:
@@ -49,6 +60,8 @@ def vrt(tier):
 def sample_tier(tier, lon, lat):
     """Bilinear samples of one tier at (lon, lat) arrays (same shape). Returns float32 array, NaN where no data."""
     ds = vrt(tier)
+    if ds is None:
+        return np.full(lon.shape, np.nan, dtype=np.float32)
     gt = ds.GetGeoTransform()
     band = ds.GetRasterBand(1)
     nx, ny = ds.RasterXSize, ds.RasterYSize

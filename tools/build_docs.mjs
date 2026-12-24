@@ -41,5 +41,18 @@ for (const [name, d] of [...dirs].sort()) {
   const pj = JSON.parse(fs.readFileSync(path.join(d, 'package.json'), 'utf8')); const text = licence(d);
   notice += `## ${name} ${pj.version} (${pj.license})\n\n` + (text ? `\`\`\`\n${text}\n\`\`\`\n\n` : `No licence file in the package; see ${pj.homepage ?? pj.repository?.url ?? name}.\n\n`);
 }
+// The plugin comes as one built file, so esbuild cannot see inside it: its own source map names what it carries.
+const plugin = path.join(ext, 'plugin');
+const carried = JSON.parse(fs.readFileSync(path.join(plugin, 'build/index.js.map'), 'utf8')).sources;
+const packages = new Set(carried.map((s) => /node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(s)?.[1]).filter(Boolean));
+notice += '# Inside maplibre-gl-equaltiles\n\n';
+for (const name of [...packages].sort()) {
+  const d = path.join(plugin, 'node_modules', name);
+  const pj = JSON.parse(fs.readFileSync(path.join(d, 'package.json'), 'utf8')); const text = licence(d);
+  if (dirs.has(name) && version(dirs.get(name)) === pj.version) continue;      // already listed above
+  notice += `## ${name} ${pj.version} (${pj.license})\n\n` + (text ? `\`\`\`\n${text}\n\`\`\`\n\n` : `No licence file in the package; see ${pj.homepage ?? pj.repository?.url ?? name}.\n\n`);
+}
+const vendored = carried.filter((s) => s.includes('/vendor/')).map((s) => path.basename(s));
+if (vendored.length) notice += `## ${vendored.join(', ')}, copied from EqualTiles\n\n\`\`\`\n${fs.readFileSync(path.join(plugin, 'src/vendor/LICENSE'), 'utf8').trim()}\n\`\`\`\n\n`;
 fs.writeFileSync(path.join(docs, 'THIRD_PARTY_NOTICES.md'), notice);
 console.log(`docs/index.html ${(html.length / 1e6).toFixed(2)} MB, MapLibre ${version(ml)}`);

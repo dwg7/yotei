@@ -71,13 +71,14 @@ if __name__ == "__main__":
     a = ap.parse_args()
     div = parse_levels(a.levels)
     import multiprocessing as mp
-    stats = {}; t0 = time.time()
+    stats = {}; made = []; t0 = time.time()
     for k in range(ROOT_ORDER, a.only_up_to + 1):
         tiles = sorted(tuple(map(int, os.path.basename(f).split(".")[0].split("_"))) for f in os.listdir(os.path.join(P["work"], f"n{k}")) if f.endswith(".h.npy"))
         with mp.get_context("spawn").Pool(a.workers) as pool:
             res = pool.map(job, [(k, ix, iy, div[k], a.tol) for ix, iy in tiles], chunksize=4)
         got = [r for r in res if r[3] is not None]
         assert len(got) == len(tiles), f"level {k}: tiles with no valid pixel"
+        made += [(k, r[1], r[2]) for r in got]
         if k > ROOT_ORDER:
             have = {(r[1], r[2]) for r in got}
             parents = set(map(tuple, (np.array(list(have)) >> 1).tolist()))
@@ -86,16 +87,12 @@ if __name__ == "__main__":
         print(f"Norder {k:2d}: div {div[k]} tol {a.tol}: {len(got):4d} tiles, {nb / 1e6:8.2f} MB ({nb / len(got) / 1e3:6.1f} KB/tile), "
               f"coding error rms {stats[k]['rms']:.4f} m max {mx:.3f} m  [{time.time() - t0:.0f} s]", flush=True)
     os.makedirs(a.out, exist_ok=True)
-    tiles = {}
-    for k in range(ROOT_ORDER, a.only_up_to + 1):
-        d = os.path.join(P["work"], "hpxd", str(k))
-        for f in os.listdir(d):
-            ix, iy = map(int, f[:-4].split("_")); tiles[(k, ix, iy)] = open(os.path.join(d, f), "rb").read()
+    tiles = {(k, ix, iy): open(os.path.join(P["work"], "hpxd", str(k), f"{ix}_{iy}.bin"), "rb").read() for k, ix, iy in made}
     inv = json.load(open(P["inventory"]))
     ed = editions.of(inv)
     w = inv["window_lonlat"]
     area = os.environ.get("YOTEI_AREA", "yotei")
-    title = {"yotei": "Mt. Yotei", "chikyu": "Cape Chikyu, Muroran", "shiripa": "Mt. Shiripa, Yoichi"}.get(area, area)
+    title = {"yotei": "Mt. Yotei", "chikyu": "Cape Chikyu, Muroran", "shiripa": "Mt. Shiripa, Yoichi", "oshima": "Oshima Peninsula"}.get(area, area)
     ATTRIBUTION = ("GSI Fundamental Geospatial Data (DEM), processed (resampled and re-tiled) by the Yotei project; "
                    "Survey Act use approval applied for, see https://github.com/dwg7/yotei. Sea: produced using Copernicus WorldDEM-30 "
                    "\u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.")

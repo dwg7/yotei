@@ -358,3 +358,41 @@ After the Chikyu and Yotei rebuild (same check): median 0.00 m at every level, i
 - All three lights now stand at 30 degrees (flat ground shows the tint itself), the tints up to 600 m are a little deeper,
   and the highlights are half transparent. The same patch reads rgb(152,185,142).
 - Compared by `work/white.mjs` (not in git): now; 30 degrees only; with deeper tints; with softer highlights (chosen).
+
+## Y35: Oshima Peninsula, the first wide area (2026-12-24, Hidenori: trial, then "prepare it")
+
+- Area `oshima`: half widths 60 km by 75 km around 140.475, 42.05 (window 139.742 to 141.208 E, 41.369 to 42.727 N).
+  Okushiri is left out; the northern tips of Shimokita and Tsugaru are inside. `make_area.sh` now takes a rectangle.
+- Measured on slate (16 GB), 4 workers: 4 h 33 min (resampling 2 h 14, seam rule 1 h 26, which runs on one core);
+  28,402 tiles at Norder 13; about 210 GB of intermediate files; largest process 2.3 GB; one file of 1.27 GB.
+- The page loads it as it loads the small areas (locally about 0.5 s, 38 to 43 range requests for a first view). Over
+  the network it has not been measured.
+- Highest points in the built grid near four summits: Hakodate-yama 334.5 m, Komaga-take 1133, Kariba-yama 1520,
+  Daisengen-dake 1072. Level steps, on a sample of 40 tiles per level: median 0.00 m, p95 at most 0.13 m.
+- Seen once in two pictures of the overview: a thin horizontal line on a web-map tile edge (42.03297 N), gone when the
+  same view was taken again. Drawing, not data; not fixed.
+- Page: a fourth tab (渡島), listed last; an address is matched to the data windows first, then to the margins. Tabs are
+  tighter on screens under 375 px.
+- Whole country at this rate (estimate, not measured): about 5 days, 5 TB of intermediate files, 30 to 60 GB of output.
+  It needs a build that works block by block and removes what it no longer needs.
+
+## Y36: DEM5B/5C overwrote DEM5A (2026-12-24, found by an independent review; Hidenori: fix and rebuild)
+
+- `resample.py` made one mosaic per tier from file names in plain order, and in a gdalbuildvrt mosaic the later file
+  wins: DEM5C over 5B over 5A, DEM10B over 10A. The bridge had the same fault and fixed it (its D18, D20); it was not
+  carried over here. At 42.32663 N 140.94053 E (Chikyu) the published file has 4.8 m, DEM5A (2025) 70.5 m, DEM5B (2010)
+  3.3 m. The step checks could not see it: they compare with the same mosaic.
+- Fix: the mosaic is ordered C, B, A (then by date), a file left out of a mosaic is an error, and `check_order.py` runs
+  in every build (with the old order it fails at every telling point, with the new one at none).
+- Also from the review: a run starts from empty folders and bundles only what it encoded; a missing source file stops
+  the run; a file takes its name after verification and upload checks it against the README; `editions.py` compares the
+  whole file selection, `oshima` included; the page no longer lets a slow load replace a later choice, and a failed area
+  can be tried again; the notices name what is inside the prebuilt plugin (healpix.ts, MIT, among them).
+- Not changed: the coast rules (Y15, Y22) also remove some steep shore land that both 10 m and GLO-30 hold; an address
+  inside Chikyu opens Chikyu even if it was made in Oshima; tile errors are only logged; a nationwide build needs
+  bundling and the GLO-30 fill to stop holding everything in memory.
+- Rebuild: all four areas, from resampling on.
+- Result: the order check passes in all four. Pixels that differ by more than 1 m from the old files: yotei finest 0
+  (margin up to 25 m), chikyu finest 2.6% (up to 64 m), shiripa finest 3,182 (up to 40 m, margin 67 m), oshima finest
+  0.04% (up to 64 m, margin 55 m). Level steps: median 0.00 m, p95 at most 0.14 m (oshima from a sample of 40 tiles
+  per level). Oshima took 4 h 31 min; its summits are within 1.1 m of the finest source around them.

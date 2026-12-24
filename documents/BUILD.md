@@ -11,10 +11,16 @@ sh tools/fetch_ext.sh                    # plugin and equat at pinned commits, i
 sh tools/make_area.sh yotei   140.8114,42.8253 15
 sh tools/make_area.sh chikyu  140.9830,42.3130 6.5
 sh tools/make_area.sh shiripa 140.7520,43.2130 6.5
+sh tools/make_area.sh oshima  140.475,42.05    60x75   # half widths east-west x north-south; hours (Y35)
 node tools/build_docs.mjs                # demo/ -> docs/
 ```
 
-`make_area.sh`: list source files, copy them (MD5 checked), resample once per source tier onto Norder 13, apply the
+Each run starts from empty folders: what an earlier run left is moved to `old/` (delete it by hand when no longer
+wanted). A file keeps its name in `dist/` only after `equat verify`. After building, `tools/readme_sums.py` writes sizes
+and SHA-256 into `source-coop/README.md`; `tools/upload.sh` refuses a file that differs from it.
+
+`make_area.sh`: list source files (a listed file that is missing stops the run), copy them (MD5 checked), check the order
+within a tier (`check_order.py`), resample once per source tier onto Norder 13, apply the
 seam rule (Y13, Y15), make the margin around the window from the same tiers (`outside.py`, Y28), build the pyramid to Norder 5,
 fill what is left of the coarser levels from GLO-30 (`fill_outside.py`), encode `hpxd`, pack with `equat pack`, check with
 `equat verify`. Output: `dist/<area>.equat` (not in git). `tools/check_steps.py` measures steps between levels and at the
@@ -40,8 +46,8 @@ Needed when GSI announces new editions (none as of 2026-12-23, see DECISIONS.md 
 1. A person signs in to GSI's download service and fetches the parts (there is no bulk or change-list API).
 2. [japan-geotiff-dem](https://github.com/optgeo/japan-geotiff-dem) converts them to GeoTIFF.
 3. The source folder used here is brought up to date with them (the bridge does this for its own store).
-4. `/opt/homebrew/bin/python3 -I tools/editions.py <source folder> < /dev/null` shows which files of each area have a
-   newer edition.
+4. `/opt/homebrew/bin/python3 -I tools/editions.py <source folder> < /dev/null` shows which files each area would
+   now use and did not, and which it would drop (new editions and new cells).
 5. `tools/make_area.sh`, with `YOTEI_SOURCE_STORE=<source folder>` if it is not the default. It selects files through
    each tier's `bounds.csv`, so the folder needs that file too.
 

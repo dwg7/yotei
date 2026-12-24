@@ -16,6 +16,10 @@ In priority order (a pixel takes the first that has data):
 3. DEM10A, DEM10B (10 m)
 4. Copernicus GLO-30, where no GSI tier has data (sea)
 
+Within tier 2 the order is DEM5A, then 5B, then 5C; within tier 3, DEM10A, then 10B: where they overlap the better
+product wins (`tools/check_order.py` checks it). The files built before 2026-12-24 had this the other way round (Y36).
+The products of one tier are not blended at their edges.
+
 The GSI files are read as the GeoTIFFs published in `smartmaps/japan-geotiff-dem` on Source Cooperative.
 
 ## Processing

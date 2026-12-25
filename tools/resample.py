@@ -8,6 +8,7 @@ import argparse, importlib.util, json, os, re, sys, time
 import numpy as np
 from osgeo import gdal
 gdal.UseExceptions()
+gdal.SetConfigOption("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")     # else every open lists the folder, 422,000 names
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import importlib.util as _iu

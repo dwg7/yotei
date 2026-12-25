@@ -28,7 +28,7 @@ The GSI files are read as the GeoTIFFs published in `smartmaps/japan-geotiff-dem
 - Seam rule between tiers: the coarser side is shifted towards the finer one, by at most 10 m, fading over about 100 m;
   10 m data is not used within about 100 m of both the sea and 1 m or 5 m data, and GLO-30 is set to 0 m there where
   it stands higher.
-- Coarser levels: mean of the valid children, down to Norder 5; pixels of those levels outside the data take GLO-30
+- Coarser levels: mean of the valid children, down to Norder 5 (`hokkaido`: 0); pixels of those levels outside the data take GLO-30
   (0 m where no GLO-30 file was fetched, far from the area).
 - `hpxd` version 2, lossless against the rounded values.
 
@@ -38,6 +38,9 @@ The GSI files are read as the GeoTIFFs published in `smartmaps/japan-geotiff-dem
   not met there (see reports/blend.md).
 - Small rocks or land that only the 10 m data has, next to finer data, are absent.
 - The sea is GLO-30 (about 30 m).
+- Where 10 m data holds the sea or a lagoon as 0 m next to 1 m or 5 m land, the seam rule moves that water too: a hollow
+  of a few metres (10 m at most) within about 100 m of the shore, mostly in the east (Akkeshi, Nemuro). About 0.01 to 0.02 %
+  of the pixels that are not sea at 0 m (Y39). Negative heights elsewhere (Tomakomai, to about -7 m) are in the GSI data.
 - Around an area the coarser levels carry GLO-30 (Y21): coarse, and a small step or shading line can show where it
   meets the 1 m data.
 - Within about 100 m of both the open sea and 1 m or 5 m data, GLO-30 is not allowed above 0 m (Y22). A rock or a

@@ -427,3 +427,22 @@ After the Chikyu and Yotei rebuild (same check): median 0.00 m at every level, i
   - Checked: 28 tiles on block borders made from both blocks, differences at most 0.06 mm; 6 prototype tiles unchanged; a
     small two-block build killed in `build` and in `encode` and run again gives the same bytes as an undisturbed one;
     the `.equat` directory code holds 240,000 entries up to 9.2 GB. The prototype blocks are built again.
+
+## Y39: Hokkaido built, and what the checks found (2026-12-26)
+
+- The run of 2026-12-25, 05:15 to 00:59 the next day: 178,792 finest tiles in 85 blocks, 0 errors, `equat verify` passes.
+- The file is checked apart from the code that made it: 4,800 random pixels decoded from it against the source files read
+  with GDAL. 1 m data: median difference 0.09 m, at most 1.1 m; 5 m: 0.13 and 2.6 m; none beyond the relief around the
+  point. 10 m: 13 of 812 points are, by up to 10 m; the ones looked at are the seam rule at work.
+- 11,387 finest tiles, every block border among them: no pixel without a value; mean step across a block border 0.28 m,
+  across other tile edges 0.26 m, inside tiles 0.27 m. On 5,000 tiles shared with the `oshima` file 7 pixels differ by
+  more than 1 cm, at most 15 cm.
+- Found: the levels ended at Norder 5, so at the scales that show the whole island the page drew nothing (the plugin
+  asks for Norder 4 and coarser there). The small areas never got that far out. Norder 0 to 4 are added (10 tiles).
+  Norder 5 and below decode as before, so nothing else had to be made again; for that, Norder 0 to 5 are rounded before coding.
+- Found: the page gave `orderOffset: 0` to the archive, but the plugin reads it from the protocol. The site so far showed
+  elevation one level coarser than meant. Now set where it counts; the first view of Mt. Yotei reads 13 MB instead of 6.
+- Found, not changed: the seam rule makes hollows in the water where 10 m data holds the sea as 0 m (DATA.md, limits).
+  The remedy would be to leave 10 m pixels at exactly 0 m alone; it needs the blocks concerned built again.
+- The page shows this one file; the former areas are buttons that move the view. Merged only once the file is published.
+  The four area files stay until Hidenori confirms their withdrawal.

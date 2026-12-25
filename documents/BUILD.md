@@ -15,7 +15,7 @@ sh tools/make_area.sh oshima  140.475,42.05    60x75   # half widths east-west x
 node tools/build_docs.mjs                # demo/ -> docs/
 ```
 
-A large area (Hokkaido) is built block by block instead (Y38). Each step skips what is already done, so it can be run
+Hokkaido, the file the site shows, is built block by block instead (Y38, Y39): about 20 hours, 220 GB of disk. Each step skips what is already done, so it can be run
 again after a stop:
 
 ```sh
@@ -62,7 +62,9 @@ Needed when GSI announces new editions (none as of 2026-12-23, see DECISIONS.md 
 3. The source folder used here is brought up to date with them (the bridge does this for its own store).
 4. `/opt/homebrew/bin/python3 -I tools/editions.py <source folder> < /dev/null` shows which files each area would
    now use and did not, and which it would drop (new editions and new cells).
-5. `tools/make_area.sh`, with `YOTEI_SOURCE_STORE=<source folder>` if it is not the default. It selects files through
+   `hokkaido` is not in that list: move `work_hokkaido/` away, run `tools/blocks.py plan` again and compare the file
+   lists in the two `plan.json`.
+5. `tools/blocks.py` as above, or `tools/make_area.sh`, with `YOTEI_SOURCE_STORE=<source folder>` if it is not the default. It selects files through
    each tier's `bounds.csv`, so the folder needs that file too.
 
 Each `.equat` records the editions it was made from in its metadata (`editions`).

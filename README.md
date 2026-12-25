@@ -1,31 +1,30 @@
 # Project Yotei
 
 Elevation tiles for Hokkaido on [EqualTiles](https://equaltiles.org/) A (HEALPix, authalic latitude, GRS80),
-resampled once from the GSI source GeoTIFFs, packed as one [`.equat`](https://github.com/hfu/equat) file per area.
+resampled once from the GSI source GeoTIFFs, packed as one [`.equat`](https://github.com/hfu/equat) file.
 The name is Mount Yotei, "Ezo Fuji", which looks about the same from every side, as an equal-area grid treats
 every place alike.
 
 国土地理院の標高データを、面積が等しいタイル(EqualTiles)に一度だけ再標本化する試作です。
 
-**Status (2026-12-23): preparation.** Survey Act (測量法) use approval has been applied for and is pending.
+**Status (2026-12-26): preparation.** Survey Act (測量法) use approval has been applied for and is pending.
 The data here may change or be withdrawn.
 
-Scope: the data covers four areas in Hokkaido; the use approval was applied for the whole country.
+Scope: the data covers the whole of Hokkaido; the use approval was applied for the whole country.
 
 - Demo: <https://dwg7.unopengis.org/yotei/>
-- Data: `https://data.source.coop/smartmaps/foil4gr1/yotei/<area>.equat` for `yotei`, `chikyu`, `shiripa`, `oshima`
+- Data: <https://data.source.coop/smartmaps/foil4gr1/yotei/hokkaido.equat> (9.06 GB; read by range requests, SHA-256 in
+  [its README](source-coop/README.md))
 - Documents: [documents/](documents/README.md)
 
-## Areas
+## Area
 
-| area | place | size |
-|---|---|---|
-| `yotei` | Mt. Yotei, about 30 km square | inland |
-| `chikyu` | Cape Chikyu, Muroran, about 13 km square | coast |
-| `shiripa` | Mt. Shiripa, Yoichi, about 13 km square | coast |
-| `oshima` | Oshima Peninsula (渡島半島), about 120 km by 150 km, without Okushiri | coast |
+`hokkaido`: Hokkaido with its islands, the Northern Territories (up to Etorofu) included. 北海道全土(択捉島まで)。
 
-Finest level Norder 13 (about 1.55 m); elevation in `hpxd` version 2, readable by
+The files made before it, `yotei`, `chikyu`, `shiripa` and `oshima` (Mt. Yotei, Cape Chikyu, Mt. Shiripa and the Oshima
+Peninsula), lie inside it and are to be withdrawn; please use `hokkaido`.
+
+Levels Norder 13 (about 1.55 m) to 0; elevation in `hpxd` version 2, readable by
 [maplibre-gl-equaltiles](https://github.com/yuiseki/maplibre-gl-equaltiles). Built with that plugin at commit `2d8c7ed`, `hfu/equat` at
 commit `08b47a1` and MapLibre GL JS 6.23.0.
 

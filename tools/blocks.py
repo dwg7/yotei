@@ -1,13 +1,13 @@
 # Builds a large area block by block (Y38). A block is one Norder-7 HEALPix tile (64 x 64 finest tiles, about 50 km).
 # The finest tiles are the ones with GSI files under them, and one ring around them. A block resamples its tiles and one
 # tile beyond (the seam rule looks one tile around), so blocks meet as if the area had been built in one piece; the
-# per-tier layers are removed as soon as the block is blended. Then Norder 5 and 6 are made from all blocks' Norder 7,
+# per-tier layers are removed as soon as the block is blended. Then Norder 0 to 6 are made from all blocks' Norder 7,
 # each block is encoded on its own, and the bundle is written tile by tile. Every step skips what is already done.
 #   YOTEI_SITE=hokkaido YOTEI_SOURCE_STORE=<store> .venv/bin/python -I tools/blocks.py plan
 #   YOTEI_SITE=hokkaido .venv/bin/python -I tools/blocks.py build [--only lon,lat ...]    < /dev/null
 #   YOTEI_SITE=hokkaido .venv/bin/python -I tools/blocks.py encode [--only lon,lat ...]
 #   YOTEI_SITE=hokkaido .venv/bin/python -I tools/blocks.py bundle
-# build resamples and blends; encode also makes Norder 5 and 6; with --only just the blocks holding those points.
+# build resamples and blends; encode also makes Norder 0 to 6 (a view of the whole area needs them, Y39); with --only just the blocks holding those points.
 import argparse, csv, fcntl, importlib.util as iu, json, math, os, shutil, sys, time
 import multiprocessing as mp
 from concurrent.futures import ProcessPoolExecutor
@@ -24,7 +24,8 @@ def load(name):
 
 P = load("site").paths(root)
 WORK = P["work"]
-FACE, W, BLOCK = 1, 512, 7
+FACE, W, BLOCK, ROOT = 1, 512, 7, 0
+os.environ["YOTEI_ROOT"] = str(ROOT)      # for build_bundle.py, in the workers too
 SPAN = 2 ** (13 - BLOCK)
 WORKERS = int(os.environ.get("YOTEI_WORKERS", "4"))
 TIERS = ["jpnational1", "jpnational5", "jpnational10", "jpnationalsea"]
@@ -251,7 +252,7 @@ def encode(p, blocks):
     os.environ.setdefault("YOTEI_SEA", os.path.join(P["inputs"], "jpnationalsea"))
     fo = load("fill_outside")
     raw = {tuple(map(int, f.split(".")[0].split("_"))): os.path.join(WORK, "n7raw", f) for f in os.listdir(os.path.join(WORK, "n7raw"))}
-    # Norder 5 and 6 are made from the blocks built so far, and every block is predicted from them: when that set of
+    # Norder 0 to 6 are made from the blocks built so far, and every block is predicted from them: when that set of
     # blocks has changed (a prototype first, then the whole area), what was encoded before is encoded again
     top = os.path.join(WORK, "done", "top")
     made = sorted(f for f in os.listdir(os.path.join(WORK, "done")) if f.startswith("build_"))
@@ -263,9 +264,14 @@ def encode(p, blocks):
             shutil.rmtree(os.path.join(WORK, d), ignore_errors=True)
         mark("top", built=made)
     with workers() as pool:
-        six = parents(raw); five = parents(six)
-        for k, grids in ((5, five), (6, six)):      # top down: a child is predicted from the decoded parent
-            fill(grids, k, fo, eq); save_level(grids, k); encode_level(pool, bb, k, grids)
+        levels = {BLOCK: raw}
+        for k in range(BLOCK - 1, ROOT - 1, -1):
+            levels[k] = parents(levels[k + 1])
+        for k in range(ROOT, BLOCK):                # top down: a child is predicted from the decoded parent
+            fill(levels[k], k, fo, eq)
+            if k <= 5:                              # rounded to the metre here, so a half does not go up or down with the parent
+                levels[k] = {t: np.rint(g) for t, g in levels[k].items()}
+            save_level(levels[k], k); encode_level(pool, bb, k, levels[k])
         for i, b in enumerate(blocks):
             name = f"encode_{key(b)}"
             if os.path.exists(done(name)):
@@ -302,7 +308,7 @@ def encode(p, blocks):
 def bundle(p):
     hx, editions = load("hpxd2"), load("editions")
     paths, levels = {}, {}
-    for k in range(5, 14):
+    for k in range(ROOT, 14):
         d = os.path.join(WORK, "hpxd", str(k))
         for f in os.listdir(d):
             x, y = map(int, f.split(".")[0].split("_"))
@@ -323,12 +329,12 @@ def bundle(p):
     out = P["out"]; os.makedirs(out, exist_ok=True)
     meta = {"name": "yotei-hokkaido", "healpix": {"scheme": "healpix-face", "face": FACE, "z": "Norder", "x": "ix", "y": "iy", "tileY": "up"},
             "description": "Project Yotei: Hokkaido, elevation on EqualTiles A (HEALPix, authalic, GRS80), hpxd version 1/2.", "attribution": attribution}
-    hx.write_pmtiles(os.path.join(out, "face1.pmtiles"), paths, meta, box, (5, 13))
+    hx.write_pmtiles(os.path.join(out, "face1.pmtiles"), paths, meta, box, (ROOT, 13))
     n = os.path.getsize(os.path.join(out, "face1.pmtiles"))
     index = {"made": time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime()), "lat": "authalic", "ellipsoid": "GRS80",
              "source": "Project Yotei (Hokkaido) from GSI Fundamental Geospatial Data DEM (1 m, 5 m, 10 m) and Copernicus GLO-30 (sea), resampled once onto HEALPix cells",
              "attribution": attribution, "editions": ed, "kind": "raster-dem", "format": "hpxd", "encoding": "hpxd-v2", "width": W,
-             "minOrder": 5, "maxOrder": 13, "rootOrder": 5, "tol": 0, "levels": levels,
+             "minOrder": ROOT, "maxOrder": 13, "rootOrder": ROOT, "tol": 0, "levels": levels,
              "faces": [{"face": FACE, "file": "face1.pmtiles", "tiles": len(paths), "bytes": n}], "tiles": len(paths), "bytes": n}
     json.dump(index, open(os.path.join(out, "index.json"), "w"), indent=1)
     print(f"face1.pmtiles: {len(paths)} tiles, {n / 1e6:.1f} MB, bounds {[round(v, 4) for v in box]}")

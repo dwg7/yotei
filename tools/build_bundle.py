@@ -48,7 +48,8 @@ def job(a):
     stored, fill, valid, nq = res
     d1 = os.path.join(P["work"], "hpxd", str(k)); d2 = os.path.join(P["work"], "dec", str(k))
     os.makedirs(d1, exist_ok=True); os.makedirs(d2, exist_ok=True)
-    open(os.path.join(d1, f"{ix}_{iy}.bin"), "wb").write(stored)
+    with open(os.path.join(d1, f"{ix}_{iy}.bin"), "wb") as fh:      # closed here: an error at closing would else be lost (full disk)
+        fh.write(stored)
     fill.tofile(os.path.join(d2, f"{ix}_{iy}.f32"))
     vpath = os.path.join(d2, f"{ix}_{iy}.v")
     if valid is not None:

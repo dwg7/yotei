@@ -2,7 +2,7 @@
 # (GLO-30), and 0 where GLO-30 was not fetched. A viewer that stands a coarser tile in for a missing fine one then has
 # nothing to stretch outward from the edge of the data. The finest level is not changed.
 #   YOTEI_SITE=<site> .venv/bin/python -I tools/fill_outside.py < /dev/null     (changes work_<site>/n5..n12)
-import glob, importlib.util as iu, os, sys
+import functools, glob, importlib.util as iu, os, sys
 import numpy as np
 from osgeo import gdal
 
@@ -13,28 +13,38 @@ import eqhealpix as eq  # noqa: E402
 sp = iu.spec_from_file_location("site_", os.path.join(root, "tools", "site.py")); st = iu.module_from_spec(sp); sp.loader.exec_module(st)
 P = st.paths(root)
 FACE, W = 1, 512
-_sea = None
+PART = 3600     # pixels read at a time; all of Japan at once would be 43 GB
 
 
+@functools.lru_cache(maxsize=1)
 def sea():
-    """the GLO-30 files named by YOTEI_SEA as one array, read once"""
-    global _sea
-    if _sea is None:
-        ds = gdal.BuildVRT("", sorted(glob.glob(os.path.join(os.environ["YOTEI_SEA"], "*.tif"))))
-        x0, dx, _, y0, _, dy = ds.GetGeoTransform()
-        _sea = ds.GetRasterBand(1).ReadAsArray(buf_type=gdal.GDT_Float32), x0, dx, y0, dy
-    return _sea
+    """the GLO-30 files named by YOTEI_SEA as one mosaic"""
+    return gdal.BuildVRT("", sorted(glob.glob(os.path.join(os.environ["YOTEI_SEA"], "*.tif"))))
+
+
+@functools.lru_cache(maxsize=12)
+def part(i, j):
+    """part (row i, column j) of the mosaic with one more row and column, as far as the mosaic goes"""
+    ds = sea()
+    return ds.GetRasterBand(1).ReadAsArray(j * PART, i * PART, min(PART + 1, ds.RasterXSize - j * PART),
+                                           min(PART + 1, ds.RasterYSize - i * PART), buf_type=gdal.GDT_Float32)
 
 
 def glo30(lon, lat):
     """Bilinear GLO-30 height; 0 outside the fetched files."""
-    a, x0, dx, y0, dy = sea()
+    x0, dx, _, y0, _, dy = sea().GetGeoTransform(); nx, ny = sea().RasterXSize, sea().RasterYSize
     c = (lon - x0) / dx - 0.5; r = (lat - y0) / dy - 0.5
-    ok = (c >= 0) & (r >= 0) & (c < a.shape[1] - 1) & (r < a.shape[0] - 1)
+    ok = (c >= 0) & (r >= 0) & (c < nx - 1) & (r < ny - 1)
     c0 = np.where(ok, c, 0).astype(int); r0 = np.where(ok, r, 0).astype(int)
     fc = c - c0; fr = r - r0
-    v = (a[r0, c0] * (1 - fc) + a[r0, c0 + 1] * fc) * (1 - fr) + (a[r0 + 1, c0] * (1 - fc) + a[r0 + 1, c0 + 1] * fc) * fr
-    return np.where(ok, v, 0.0).astype(np.float32)
+    out = np.zeros(c.shape, dtype=np.float32)
+    where = (r0 // PART) * (nx // PART + 1) + c0 // PART
+    for k in np.unique(where[ok]):
+        m = ok & (where == k)
+        i, j = divmod(int(k), nx // PART + 1)
+        a = part(i, j); y, x, gx, gy = r0[m] - i * PART, c0[m] - j * PART, fc[m], fr[m]
+        out[m] = (a[y, x] * (1 - gx) + a[y, x + 1] * gx) * (1 - gy) + (a[y + 1, x] * (1 - gx) + a[y + 1, x + 1] * gx) * gy
+    return out
 
 
 if __name__ == "__main__":

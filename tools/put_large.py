@@ -62,6 +62,13 @@ def main(path, bucket, key):
     folder.mkdir(parents=True, exist_ok=True)
     note = folder / f"{path.name}.json"
     me = {"sha256": sha, "size": size, "part": PART, "to": f"{bucket}/{key}"}
+    sent_note = folder / f"{path.name}.sent.json"       # a finished upload is not sent again when a later step failed
+    if sent_note.exists():
+        was = json.loads(sent_note.read_text())
+        head, _ = aws("head-object", *where)
+        if head and {k: was.get(k) for k in me} == me and was["etag"] == head.get("ETag") and head["ContentLength"] == size:
+            print(f"{path.name}: already there, not sent again", flush=True)
+            return
     st = json.loads(note.read_text()) if note.exists() else {}
     if {k: st.get(k) for k in me} != me:
         up = again("start", "create-multipart-upload", *where, "--content-type", "application/octet-stream")["UploadId"]
@@ -110,11 +117,14 @@ def main(path, bucket, key):
     ex.shutdown()
     parts = folder / f"{path.name}.parts.json"
     parts.write_text(json.dumps({"Parts": [{"PartNumber": n, "ETag": st["etags"][str(n)]} for n in range(1, total + 1)]}))
-    # the answer to this call can be lost although it worked, so the object itself decides
+    # the answer to this call can be lost although it worked, so the object itself decides; its tag is made of the parts' tags
+    tags = b"".join(bytes.fromhex(st["etags"][str(n)].strip('"')) for n in range(1, total + 1))
+    tag = f'"{hashlib.md5(tags).hexdigest()}-{total}"'
     for n in range(1, TRIES + 1):
         _, err = aws("complete-multipart-upload", *where, "--upload-id", st["upload"], "--multipart-upload", f"file://{parts}")
         head, _ = aws("head-object", *where)
-        if head and head["ContentLength"] == size and (not err or "NoSuchUpload" in err):
+        if head and head["ContentLength"] == size and (not err or head.get("ETag") == tag):
+            sent_note.write_text(json.dumps({**me, "etag": head.get("ETag")}))
             break
         print(f"  finish: try {n} of {TRIES}: {err or 'the object is not there yet'}", flush=True)
         if n == TRIES or any(f in err for f in FATAL):

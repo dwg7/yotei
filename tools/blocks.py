@@ -3,12 +3,12 @@
 # tile beyond (the seam rule looks one tile around), so blocks meet as if the area had been built in one piece; the
 # per-tier layers are removed as soon as the block is blended. Then Norder 0 to 6 are made from all blocks' Norder 7,
 # each block is encoded on its own, and the bundle is written tile by tile. Every step skips what is already done.
-#   YOTEI_SITE=hokkaido YOTEI_SOURCE_STORE=<store> .venv/bin/python -I tools/blocks.py plan
-#   YOTEI_SITE=hokkaido .venv/bin/python -I tools/blocks.py build [--only lon,lat ...]    < /dev/null
-#   YOTEI_SITE=hokkaido .venv/bin/python -I tools/blocks.py encode [--only lon,lat ...]
-#   YOTEI_SITE=hokkaido .venv/bin/python -I tools/blocks.py bundle
+#   YOTEI_SITE=japan (or hokkaido) YOTEI_SOURCE_STORE=<store> .venv/bin/python -I tools/blocks.py plan
+#   YOTEI_SITE=japan .venv/bin/python -I tools/blocks.py build [--only lon,lat ...]    < /dev/null
+#   YOTEI_SITE=japan .venv/bin/python -I tools/blocks.py encode [--only lon,lat ...]
+#   YOTEI_SITE=japan .venv/bin/python -I tools/blocks.py bundle
 # build resamples and blends; encode also makes Norder 0 to 6 (a view of the whole area needs them, Y39); with --only just the blocks holding those points.
-import argparse, csv, fcntl, importlib.util as iu, json, math, os, shutil, sys, time
+import argparse, csv, fcntl, hashlib, importlib.util as iu, json, math, os, shutil, sys, threading, time, zlib
 import multiprocessing as mp
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
@@ -23,6 +23,8 @@ def load(name):
 
 
 P = load("site").paths(root)
+SITE = load("site").SITE
+TITLE = {"japan": "Japan", "hokkaido": "Hokkaido"}.get(SITE, SITE)
 WORK = P["work"]
 FACE, W, BLOCK, ROOT = 1, 512, 7, 0
 os.environ["YOTEI_ROOT"] = str(ROOT)      # for build_bundle.py, in the workers too
@@ -30,10 +32,17 @@ SPAN = 2 ** (13 - BLOCK)
 WORKERS = int(os.environ.get("YOTEI_WORKERS", "4"))
 TIERS = ["jpnational1", "jpnational5", "jpnational10", "jpnationalsea"]
 R = 6378137.0
+TILE_BYTES = 128 + 4 * W * W                # a grid as .npy
+KEEP_FREE = 60e9                            # every step stops before the disk gets fuller than this
+MAKE = 2                                    # see code()
+BUILD_CODE = ("resample", "blend", "eqhealpix", "pyramid")
+ENCODE_CODE = BUILD_CODE + ("hpxd2", "build_bundle", "fill_outside")
 
 
 def area(lon, lat):
-    """Hokkaido with the islands up to Etorofu; the north of Aomori (Shimokita) is left out."""
+    """All of Japan (all of it is on face 1); for the site hokkaido, the islands up to Etorofu without the north of Aomori."""
+    if SITE != "hokkaido":
+        return True
     return 41.33 < lat < 45.7 and 139.2 < lon < 149.2 and not (lat < 41.56 and lon > 140.7)
 
 
@@ -49,9 +58,35 @@ def key(t):
     return f"{t[0]}_{t[1]}"
 
 
-def workers(*init):
+def start(parent, init, args):
+    """first thing in a worker: end with the parent, also when that is killed; else 2.7 GB stay taken"""
+    def watch():
+        while os.getppid() == parent:
+            time.sleep(2)
+        os._exit(1)
+    threading.Thread(target=watch, daemon=True).start()
+    if init:
+        init(*args)
+
+
+def workers(init=None, args=()):
     """a pool that raises when a worker is killed (multiprocessing.Pool would wait for it for ever)"""
-    return ProcessPoolExecutor(WORKERS, mp.get_context("spawn"), *init)
+    return ProcessPoolExecutor(WORKERS, mp.get_context("spawn"), start, (os.getpid(), init, args))
+
+
+def code(*names):
+    """what the marks remember of the code that made a block; raise MAKE when build() or encode() itself changes the heights"""
+    h = hashlib.sha256(str(MAKE).encode())
+    for n in names:
+        with open(os.path.join(root, "tools", n + ".py"), "rb") as fh:
+            h.update(fh.read())
+    return h.hexdigest()[:16]
+
+
+def need_room(what, bytes_):
+    free = shutil.disk_usage(WORK).free
+    if free - bytes_ < KEEP_FREE:
+        sys.exit(f"{what}: not enough free disk space ({free / 1e9:.0f} GB free, {bytes_ / 1e9:.0f} needed besides {KEEP_FREE / 1e9:.0f} in reserve); free some and run again")
 
 
 def degree_cells(eq, tiles):
@@ -81,16 +116,22 @@ def plan():
                 src = os.path.join(store, tier, r["filename"])
                 if not os.path.exists(src):
                     sys.exit(f"{tier}: listed but missing: {r['filename']}")
+                st = os.stat(src)
                 link = os.path.join(d, r["filename"])
                 if not os.path.islink(link):
                     os.symlink(src, link)
-                files[tier].append((r["filename"], w, s, e, n))
+                files[tier].append((r["filename"], w, s, e, n, st.st_size, int(st.st_mtime)))
                 if tier != "jpnationalsea":
                     k = 25 if tier == "jpnational10" else 5
                     lo, la = np.meshgrid(np.linspace(w, e, k), np.linspace(s, n, k))
                     _, x, y = eq.lonlat_to_xyf(lo.ravel(), la.ravel())
                     land.update(zip((x * 2 ** 13).astype(int).tolist(), (y * 2 ** 13).astype(int).tolist()))
+        for f in set(os.listdir(d)) - {f[0] for f in files[tier]}:      # links of an earlier plan
+            if os.path.islink(os.path.join(d, f)):
+                os.remove(os.path.join(d, f))
         print(tier, len(files[tier]), "files", flush=True)
+        if cells:                               # these read 0 m; Copernicus has no file where it is all sea
+            print("  no sea file under the tiles:", sorted(cells - {(round(f[1]), round(f[2])) for f in files[tier]}))
     tiles = sorted(ring(land))
     os.makedirs(WORK, exist_ok=True)
     new = json.dumps({"face": FACE, "tiles": tiles, "files": files}); path = os.path.join(WORK, "plan.json")
@@ -130,8 +171,18 @@ def block_files(p, b):
     x, y = np.meshgrid(b[0] + t, b[1] + t)
     lo, la = eq.xyf_to_lonlat(np.full(x.shape, FACE), x / 2 ** BLOCK, y / 2 ** BLOCK)
     w, s, e, n = lo.min() - 0.005, la.min() - 0.005, lo.max() + 0.005, la.max() + 0.005
-    return {tier: [os.path.join(P["inputs"], tier, f[0]) for f in v if f[3] > w and f[1] < e and f[4] > s and f[2] < n]
-            for tier, v in p["files"].items()}
+    out = {}
+    for tier, v in p["files"].items():
+        out[tier] = []
+        for f in v:
+            if f[3] > w and f[1] < e and f[4] > s and f[2] < n:
+                path = os.path.join(P["inputs"], tier, f[0])
+                if len(f) > 5:                  # the build takes days: an area must not be made from two editions (Y41)
+                    st = os.stat(path)
+                    if (st.st_size, int(st.st_mtime)) != (f[5], f[6]):
+                        sys.exit(f"{tier}: changed since the plan was made: {f[0]}")
+                out[tier].append(path)
+    return out
 
 
 _r = None
@@ -187,8 +238,38 @@ def done(name):
 
 
 def mark(name, **info):
+    """written whole or not at all, and only once the data it stands for is on the disk"""
     os.makedirs(os.path.join(WORK, "done"), exist_ok=True)
-    json.dump(info, open(done(name), "w"))
+    os.sync()
+    tmp = os.path.join(WORK, "mark.tmp")
+    with open(tmp, "w") as fh:
+        json.dump(info, fh); fh.flush(); fcntl.fcntl(fh, getattr(fcntl, "F_FULLFSYNC", 51))
+    os.replace(tmp, done(name))
+
+
+def marks(kind):
+    """{name: contents} of the marks build_* or encode_*"""
+    out = {}
+    for f in os.listdir(os.path.join(WORK, "done")):
+        if f.startswith(kind):
+            with open(done(f)) as fh:
+                out[f] = json.load(fh)
+    return out
+
+
+def check_built(p, blocks):
+    """the blocks are built by this code, and every grid is there and whole"""
+    built = marks("build_"); now = code(*BUILD_CODE)
+    for b in blocks:
+        name = f"build_{key(b)}"
+        if name not in built:
+            sys.exit(f"block {key(b)} is not built")
+        if built[name].get("code") != now:
+            sys.exit(f"block {key(b)} was built by other code ({built[name].get('code')}, now {now}); remove {done(name)} to build it again")
+        bad = [f for f in [*finest(p["blocks"][b]).values(), os.path.join(WORK, "n7raw", key(b) + ".h.npy")]
+               if not os.path.exists(f) or os.path.getsize(f) != TILE_BYTES]
+        if bad:
+            sys.exit(f"block {key(b)}: {len(bad)} grids missing or cut short, as {bad[0]}; remove {done(name)} to build it again")
 
 
 def used(folder):
@@ -198,12 +279,21 @@ def used(folder):
 def build(p, blocks):
     for d in ("n13", "n7raw"):
         os.makedirs(os.path.join(WORK, d), exist_ok=True)
+    now = code(*BUILD_CODE)
+    had = [b for b in blocks if os.path.exists(done(f"build_{key(b)}"))]
+    if had:
+        check_built(p, had)                     # nothing made by other code is mixed in
+    left = sum(len(p["blocks"][b]) for b in blocks if b not in set(had)) * TILE_BYTES
+    free = shutil.disk_usage(WORK).free
+    print(f"{len(had)} of {len(blocks)} blocks are there; the others need {left / 1e9:.0f} GB, {free / 1e9:.0f} GB are free"
+          + ("" if free - left > KEEP_FREE + 200e9 else "; NOT ENOUGH for them and the steps after (about 200 GB more for all of Japan)"), flush=True)
     for i, b in enumerate(blocks):
         name = f"build_{key(b)}"
         if os.path.exists(done(name)):
             continue
         own = p["blocks"][b]
         need = sorted(ring(own) & p["tiles"])
+        need_room(f"block {key(b)}", len(need) * 7e6 + len(own) * TILE_BYTES)   # layers of a block: up to 6 MB a tile
         files = block_files(p, b)
         tmp = os.path.join(WORK, "tmp", key(b)); shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
         t0 = time.time()
@@ -220,7 +310,7 @@ def build(p, blocks):
         shutil.rmtree(tmp)
         info = {"tiles": len(own), "resampled": len(need), "files": {t: len(v) for t, v in files.items()},
                 "resample_s": round(t1 - t0), "blend_s": round(time.time() - t1), "tmp_bytes": peak}
-        mark(name, **info)
+        mark(name, code=now, made=time.time(), **info)
         print(f"block {key(b)} ({i + 1}/{len(blocks)}): {info}", flush=True)
 
 
@@ -248,14 +338,16 @@ def encode_level(pool, bb, k, tiles):
 
 def encode(p, blocks):
     import build_bundle as bb   # imported by name, so that the workers can be given its job()
+    check_built(p, blocks)
+    built = marks("build_")
     eq = load("eqhealpix")
     os.environ.setdefault("YOTEI_SEA", os.path.join(P["inputs"], "jpnationalsea"))
     fo = load("fill_outside")
-    raw = {tuple(map(int, f.split(".")[0].split("_"))): os.path.join(WORK, "n7raw", f) for f in os.listdir(os.path.join(WORK, "n7raw"))}
-    # Norder 0 to 6 are made from the blocks built so far, and every block is predicted from them: when that set of
-    # blocks has changed (a prototype first, then the whole area), what was encoded before is encoded again
+    raw = {b: os.path.join(WORK, "n7raw", key(b) + ".h.npy") for b in p["blocks"] if f"build_{key(b)}" in built}
+    # Norder 0 to 6 are made from the blocks built so far, and every block is predicted from them: when one of those
+    # blocks was built anew, or one was added, or the code has changed, what was encoded before is encoded again
     top = os.path.join(WORK, "done", "top")
-    made = sorted(f for f in os.listdir(os.path.join(WORK, "done")) if f.startswith("build_"))
+    made = {"code": code(*ENCODE_CODE), "blocks": {n: v["made"] for n, v in sorted(built.items())}}
     if not os.path.exists(top) or json.load(open(top))["built"] != made:
         for f in os.listdir(os.path.join(WORK, "done")):
             if f.startswith("encode_"):
@@ -277,6 +369,7 @@ def encode(p, blocks):
             if os.path.exists(done(name)):
                 continue
             t0 = time.time()
+            need_room(f"block {key(b)}", len(p["blocks"][b]) * 1.5 * (TILE_BYTES + 100e3))
             levels = {13: finest(p["blocks"][b])}
             for k in range(12, BLOCK - 1, -1):
                 levels[k] = parents(levels[k + 1])
@@ -305,7 +398,17 @@ def encode(p, blocks):
             print(f"block {key(b)} ({i + 1}/{len(blocks)}): {info}", flush=True)
 
 
-def bundle(p):
+def whole(path):
+    """None, or what is wrong with a stored tile"""
+    try:
+        with open(path, "rb") as fh:
+            d = zlib.decompressobj(-15); raw = d.decompress(fh.read())
+        return None if d.eof and raw[:2] == b"HD" and raw[5] + 256 * raw[6] == W else f"{path}: not a whole tile"
+    except (OSError, zlib.error, IndexError) as e:
+        return f"{path}: {e}"
+
+
+def bundle(p, partial):
     hx, editions = load("hpxd2"), load("editions")
     paths, levels = {}, {}
     for k in range(ROOT, 14):
@@ -316,6 +419,19 @@ def bundle(p):
             v = levels.setdefault(str(k), {"div": 1 if k <= 8 else 4, "tol": 0, "tiles": 0, "bytes": 0})
             v["tiles"] += 1; v["bytes"] += os.path.getsize(os.path.join(d, f))
     encoded = [tuple(map(int, f.split("_")[1:])) for f in os.listdir(os.path.join(WORK, "done")) if f.startswith("encode_")]
+    want = set().union(*(p["blocks"][b] for b in encoded))
+    if len(encoded) != len(p["blocks"]) and not partial:
+        sys.exit(f"{len(encoded)} of {len(p['blocks'])} blocks are encoded (--partial bundles them all the same)")
+    for k in range(13, ROOT - 1, -1):               # every tile and all its ancestors, and nothing left over
+        have = {(x, y) for z, x, y in paths if z == k}
+        if not want <= have or (not partial and want != have):
+            sys.exit(f"Norder {k}: {len(want - have)} tiles missing, {len(have - want)} too many")
+        want = {(x >> 1, y >> 1) for x, y in want}
+    with workers() as pool:
+        bad = [b for b in pool.map(whole, paths.values(), chunksize=500) if b]
+    if bad:
+        sys.exit(f"{len(bad)} damaged tiles, as {bad[0]}")
+    need_room("bundle", sum(v["bytes"] for v in levels.values()))
     eq = load("eqhealpix")
     lo, la = [], []
     for x, y in set().union(*(p["blocks"][b] for b in encoded)):
@@ -327,12 +443,12 @@ def bundle(p):
                    "Survey Act use approval applied for, see https://github.com/dwg7/yotei. Sea: produced using Copernicus WorldDEM-30 "
                    "\u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.")
     out = P["out"]; os.makedirs(out, exist_ok=True)
-    meta = {"name": "yotei-hokkaido", "healpix": {"scheme": "healpix-face", "face": FACE, "z": "Norder", "x": "ix", "y": "iy", "tileY": "up"},
-            "description": "Project Yotei: Hokkaido, elevation on EqualTiles A (HEALPix, authalic, GRS80), hpxd version 1/2.", "attribution": attribution}
+    meta = {"name": f"yotei-{SITE}", "healpix": {"scheme": "healpix-face", "face": FACE, "z": "Norder", "x": "ix", "y": "iy", "tileY": "up"},
+            "description": f"Project Yotei: {TITLE}, elevation on EqualTiles A (HEALPix, authalic, GRS80), hpxd version 1/2.", "attribution": attribution}
     hx.write_pmtiles(os.path.join(out, "face1.pmtiles"), paths, meta, box, (ROOT, 13))
     n = os.path.getsize(os.path.join(out, "face1.pmtiles"))
     index = {"made": time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime()), "lat": "authalic", "ellipsoid": "GRS80",
-             "source": "Project Yotei (Hokkaido) from GSI Fundamental Geospatial Data DEM (1 m, 5 m, 10 m) and Copernicus GLO-30 (sea), resampled once onto HEALPix cells",
+             "source": f"Project Yotei ({TITLE}) from GSI Fundamental Geospatial Data DEM (1 m, 5 m, 10 m) and Copernicus GLO-30 (sea), resampled once onto HEALPix cells",
              "attribution": attribution, "editions": ed, "kind": "raster-dem", "format": "hpxd", "encoding": "hpxd-v2", "width": W,
              "minOrder": ROOT, "maxOrder": 13, "rootOrder": ROOT, "tol": 0, "levels": levels,
              "faces": [{"face": FACE, "file": "face1.pmtiles", "tiles": len(paths), "bytes": n}], "tiles": len(paths), "bytes": n}
@@ -342,7 +458,7 @@ def bundle(p):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["plan", "build", "encode", "bundle"]); ap.add_argument("--only", nargs="*")
+    ap.add_argument("step", choices=["plan", "build", "encode", "bundle"]); ap.add_argument("--only", nargs="*"); ap.add_argument("--partial", action="store_true")
     a = ap.parse_args()
     os.makedirs(WORK, exist_ok=True)
     lock = open(os.path.join(WORK, "lock"), "w")    # held until this process ends
@@ -355,6 +471,6 @@ if __name__ == "__main__":
     else:
         p = read_plan()
         if a.step == "bundle":
-            bundle(p)
+            bundle(p, a.partial)
         else:
             {"build": build, "encode": encode}[a.step](p, chosen(p, a.only))

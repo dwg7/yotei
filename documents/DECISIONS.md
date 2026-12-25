@@ -446,3 +446,11 @@ After the Chikyu and Yotei rebuild (same check): median 0.00 m at every level, i
   The remedy would be to leave 10 m pixels at exactly 0 m alone; it needs the blocks concerned built again.
 - The page shows this one file; the former areas are buttons that move the view. Merged only once the file is published.
   The four area files stay until Hidenori confirms their withdrawal.
+
+## Y40: the four area files are withdrawn (2026-12-26, Hidenori)
+
+- `hokkaido.equat` was published on 2026-12-26: the public file was read back whole (SHA-256 as in its README), and
+  `equat check` passes on it. The page was then switched to it (PR 9) and no reader of the old files was found.
+- Hidenori confirmed deleting `yotei`, `chikyu`, `shiripa` and `oshima` `.equat` from Source Cooperative.
+  `tools/withdraw.sh` puts the new data README in place first, then deletes them. Copies stay in the local `dist/`.
+- `aws s3 cp` did not get 9 GB through, as one part that fails for good starts the file over; `tools/put_large.py` does.

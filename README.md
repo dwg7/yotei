@@ -22,7 +22,7 @@ Scope: the data covers the whole of Hokkaido; the use approval was applied for t
 `hokkaido`: Hokkaido with its islands, the Northern Territories (up to Etorofu) included. 北海道全土(択捉島まで)。
 
 The files made before it, `yotei`, `chikyu`, `shiripa` and `oshima` (Mt. Yotei, Cape Chikyu, Mt. Shiripa and the Oshima
-Peninsula), lie inside it and are to be withdrawn; please use `hokkaido`.
+Peninsula), lie inside it and were withdrawn on 2026-12-26.
 
 Levels Norder 13 (about 1.55 m) to 0; elevation in `hpxd` version 2, readable by
 [maplibre-gl-equaltiles](https://github.com/yuiseki/maplibre-gl-equaltiles). Built with that plugin at commit `2d8c7ed`, `hfu/equat` at

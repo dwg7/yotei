@@ -8,11 +8,12 @@ html, body { margin: 0; height: 100%; color: #eef0ea; background: #141917; }
 .head { display: flex; align-items: center; gap: 8px; }
 h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: .06em; }
 .badge { font-size: 10.5px; color: var(--accent); border: 1px solid #f0c27f66; border-radius: 99px; padding: 0 8px; }
-nav { display: flex; gap: 6px; margin-top: 8px; }
-.seg { display: flex; padding: 2px; background: #ffffff12; border-radius: 99px; }
+nav { display: flex; align-items: flex-start; gap: 6px; margin-top: 8px; }
+#views { display: flex; flex-wrap: wrap; gap: 4px; }
+#views button { background: #ffffff12; }
+#views button:hover { color: var(--accent); }
 button { font: inherit; color: inherit; background: none; border: 0; border-radius: 99px; padding: 3px 10px; cursor: pointer; white-space: nowrap; }
 button:focus-visible { outline: 2px solid var(--accent); }
-.seg button[aria-pressed="true"] { color: #1c211e; background: var(--accent); font-weight: 600; }
 #terrain { background: #ffffff12; font-weight: 600; }
 #terrain[aria-pressed="true"] { color: var(--accent); box-shadow: inset 0 0 0 1px #f0c27f99; }
 #about { margin-left: auto; width: 20px; height: 20px; padding: 0; border: 1px solid #ffffff55; font: italic 600 12px/1 Georgia, serif; }
@@ -33,9 +34,8 @@ a { color: var(--accent); }
 .maplibregl-ctrl-group button.maplibregl-ctrl-scale-denominator { color: #eef0ea; border-radius: 4px; }
 .maplibregl-ctrl-attrib { color: #222; font-size: 10px; line-height: 1.35; }
 .maplibregl-ctrl-attrib a { color: #234; }
-/* four areas on a narrow phone: tighter tabs, so the panel stays clear of the zoom buttons */
+/* a narrow phone: the panel stays clear of the zoom buttons */
 @media (max-width: 374px) {
   #panel { max-width: calc(100vw - 70px); padding: 8px; }
-  nav { gap: 4px; }
-  .seg button, #terrain { padding: 3px 5px; font-size: 12px; }
+  #views button, #terrain { padding: 3px 7px; font-size: 12px; }
 }

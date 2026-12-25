@@ -15,7 +15,7 @@ def load(name):
     m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
 hx = load("hpxd2")
 W = 512
-ROOT_ORDER, MAX_ORDER, FACE = 5, 13, 1
+ROOT_ORDER, MAX_ORDER, FACE = int(os.environ.get("YOTEI_ROOT", "5")), 13, 1
 
 
 def parse_levels(spec):

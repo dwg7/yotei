@@ -24,12 +24,8 @@ for a in $(sed -n 's/^| `\([a-z0-9-]*\)\.equat` |.*/\1/p' source-coop/README.md)
   have=$(aws s3api head-object --bucket smartmaps --key foil4gr1/yotei/$a.equat --profile source-coop --query ContentLength --output text 2>/dev/null) || have=none
   [ "$want" = "$have" ] || { echo "the README lists $a.equat, which is not being sent and is not published as described: name it too" >&2; exit 1; }
 done
-for a in $AREAS; do
-  n=1     # one failed part ends the whole copy (a 520 did, once): start it again, up to 4 times
-  until aws s3 cp dist/$a.equat $DEST/$a.equat --profile source-coop --content-type application/octet-stream; do
-    [ $n -lt 4 ] || { echo "giving up on $a.equat" >&2; exit 1; }
-    n=$((n + 1)); echo "again ($n of 4)"; sleep 20
-  done
+for a in $AREAS; do     # in parts, each tried again by itself; after a stop, run this script again and it goes on
+  python3 -I tools/put_large.py dist/$a.equat smartmaps foil4gr1/yotei/$a.equat
 done
 aws s3 cp source-coop/README.md $DEST/README.md --profile source-coop --content-type "text/markdown; charset=utf-8"
 aws s3 ls $DEST/ --profile source-coop

@@ -3,6 +3,9 @@
 # distance r from the nearest edge pixel gets  coarser(x) + w(r) * d,  w falling smoothly from 1 (r = 1) to 0
 # (r = DIST). d is taken from the nearest edge pixel next to the edge and from a smoothed field further out (no
 # streaks). Applied from coarse to fine (10 m under 5 m, then that under 1 m). The sea tier is never changed.
+# Water that the coarser data holds as exactly 0 m (patches of about 1 ha or more; smaller ones are gaps in the 10 m data
+# or land) is not shifted, and the shift grows from 0 over WATER pixels from it (Y41); else it became a hollow or a mound
+# at the shore. The shift takes nothing below 0 m, unless the coarser value or the finer edge there is lower itself (Y41).
 # The offset is limited to +-10 m (Y13). Writes work_<site>_F10/n13 (YOTEI_BLEND_CAP=0: no limit, work_<site>_F)
 # from work_<site>/n13L (tools/resample.py --layers), tile by tile with a halo.
 # Setup once: /opt/homebrew/bin/python3 -m venv --system-site-packages .venv && .venv/bin/python -m pip install scipy
@@ -14,6 +17,8 @@ from scipy import ndimage
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W, DIST, SIGMA, RAMP, HALO = 512, 64, 8, 4, 384
 FRINGE = 64   # pixels (about 100 m): no 10 m data this close to both the sea and the 1 m / 5 m data (Y15)
+WATER = 8     # pixels (about 12 m, one 10 m post) from water at 0 m over which the shift comes in (Y41)
+WATER_AREA = 4000   # pixels (about 1 ha): smaller patches at 0 m are not taken for water
 CAP = float(os.environ.get("YOTEI_BLEND_CAP", "10"))   # edge offsets limited to +-CAP metres, a larger real step stays (Y13); 0 = no limit
 RAMP = int(os.environ.get("YOTEI_BLEND_RAMP", str(RAMP)))   # pixels over which the edge offset turns into the smoothed one
 SUFFIX = "_F" + (str(int(CAP)) if CAP > 0 else "") + (os.environ.get("YOTEI_BLEND_TAG", ""))
@@ -27,6 +32,16 @@ def nearest_seed(seed, reach):
 
 def gauss(a, sigma):
     return ndimage.gaussian_filter(a, sigma, mode="constant", cval=0.0, truncate=3.0)
+
+
+def large(mask):
+    """the patches of the mask with at least WATER_AREA pixels"""
+    if not mask.any():
+        return mask
+    lab, _ = ndimage.label(mask)
+    keep = np.bincount(lab.ravel()) >= WATER_AREA
+    keep[0] = False
+    return keep[lab]
 
 
 def feather(fine, under):
@@ -54,7 +69,12 @@ def feather(fine, under):
     t = np.clip(1 - (dist - 1) / DIST, 0, 1)
     w = t * t * (3 - 2 * t)
     apply = other & (dist < DIST + 1)
-    out[apply] = (under[apply] + w[apply] * off[apply]).astype(np.float32)
+    water = large(other & (under == 0))
+    if (water & apply).any():
+        w = w * np.clip(ndimage.distance_transform_edt(~water) / WATER, 0, 1)
+    moved = under[apply] + w[apply] * off[apply]
+    floor = np.minimum(np.minimum(under[apply], fine[sr[apply], sc[apply]]), 0)   # land is not pushed under 0 m (Y41)
+    out[apply] = np.maximum(moved, floor).astype(np.float32)
     return out, d[seed]
 
 

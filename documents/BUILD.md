@@ -15,19 +15,20 @@ sh tools/make_area.sh oshima  140.475,42.05    60x75   # half widths east-west x
 node tools/build_docs.mjs                # demo/ -> docs/
 ```
 
-Hokkaido, the file the site shows, is built block by block instead (Y38, Y39): about 20 hours, 220 GB of disk. Each step skips what is already done, so it can be run
-again after a stop:
+Hokkaido and all of Japan are built block by block instead (Y38, Y39, Y41). Hokkaido takes about 20 hours and 220 GB of
+disk; Japan, by estimate, about 4 days and 1,100 GB with the 60 GB that are kept free:
 
 ```sh
-export YOTEI_SITE=hokkaido
+export YOTEI_SITE=japan                  # or hokkaido
 YOTEI_SOURCE_STORE=<source folder> .venv/bin/python -I tools/blocks.py plan
-/opt/homebrew/bin/python3 -I tools/check_order.py inputs_hokkaido < /dev/null
-.venv/bin/python -I tools/blocks.py build  < /dev/null
-.venv/bin/python -I tools/blocks.py encode < /dev/null
-.venv/bin/python -I tools/blocks.py bundle < /dev/null
-node work/ext/equat/packages/writer/dist/cli.js pack out_hokkaido -o dist/hokkaido.equat --bbox <bounds printed by bundle>
-node work/ext/equat/packages/writer/dist/cli.js verify dist/hokkaido.equat --against out_hokkaido
+nohup nice caffeinate -s sh tools/run_area.sh japan > /dev/null 2>&1 &
+tail work_japan/run.log                  # ends with ALL-DONE, or FAILED and the step
 ```
+
+`run_area.sh` checks the order within the tiers, builds, encodes, bundles, packs, and runs `equat verify` and `equat check`
+over all tiles; only then the file gets its name in `dist/`. It works from a copy of the committed code in `run_<area>/`
+and of a built [equat](https://github.com/hfu/equat) in `work/equat-check/`. After a stop, run it again: what is done is
+skipped. `RUN_ONLY="lon,lat ..."` builds only the blocks at those points, for a trial (use another `YOTEI_SITE` for it).
 
 Each run starts from empty folders: what an earlier run left is moved to `old/` (delete it by hand when no longer
 wanted). A file keeps its name in `dist/` only after `equat verify`. After building, `tools/readme_sums.py` writes sizes

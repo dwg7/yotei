@@ -37,11 +37,17 @@ for tier in ("jpnational5", "jpnational10"):
     if not mixed:
         print(tier, "no mesh with two products"); continue
     files = sorted((os.path.join(d, f) for f in os.listdir(d) if f.endswith(".tif")), key=None if "--plain-order" in sys.argv else rs.mosaic_order)
-    vrt = gdal.BuildVRT("", files, srcNodata=rs.NODATA, VRTNodata=rs.NODATA)
+    first = lambda name: re.search(r"FG-GML-(\d{4})", name)[1]     # one mosaic per first-order mesh: all files at once is too much for Japan
+    by_mesh = {}
+    for f in files:
+        by_mesh.setdefault(first(f), []).append(f)
+    vrt = at_mesh = None
     n = bad = 0
     for i, (m, group) in enumerate(sorted(mixed.items())):
         if i % max(1, len(mixed) // 200):
             continue                                    # about 200 meshes are enough
+        if first(m) != at_mesh:
+            at_mesh = first(m); vrt = gdal.BuildVRT("", by_mesh[at_mesh], srcNodata=rs.NODATA, VRTNodata=rs.NODATA)
         best, gb = read(gdal.Open(group[-1]))
         other, go = read(gdal.Open(group[-2]))
         r, c = np.nonzero(~np.isnan(best))
@@ -61,5 +67,7 @@ for tier in ("jpnational5", "jpnational10"):
         n += int(k.sum()); bad += int((np.abs(v[k] - vo[tell][k]) < np.abs(v[k] - vb[tell][k])).sum())
     bad_total += bad
     print(f"{tier}: {len(mixed)} meshes with two or three products; {n} telling points, the worse product wins at {bad}")
-    if n and bad > 0.02 * n:
+    if n < 100:
+        sys.exit(f"{tier}: too few points to tell")
+    if bad > 0.02 * n:
         sys.exit(f"{tier}: the mosaic does not give the better product")

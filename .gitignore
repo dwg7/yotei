@@ -14,3 +14,4 @@ dist/
 CLAUDE.local.md
 local.env
 old/
+run_*/

@@ -495,5 +495,5 @@ After the Chikyu and Yotei rebuild (same check): median 0.00 m at every level, i
 - Proposed: (c). By height below zoom 8, vector areas from zoom 8; by height also up to zoom 11 when the map is tilted beyond 45
   degrees, as the distance needs coarser tiles; by height everywhere when the vector tiles do not arrive.
 - Land below 0 m has its own tint, a cooler green, darker down to -5 m.
-- The page then depends on a second host for its water, about 0.02 MB a view in the test. Water newer or older than the
+- The page then depends on a second host for its water, about 0.1 to 0.2 MB a view in the test. Water newer or older than the
   heights can differ from them. Until the vector tiles have come, the sea shows in the land colour for a moment.

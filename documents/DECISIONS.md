@@ -482,3 +482,18 @@ After the Chikyu and Yotei rebuild (same check): median 0.00 m at every level, i
   Tomakomai), 24,720 finest tiles, 2 h 35 min; `equat verify` and `equat check` pass on all 33,255 tiles; no pixel without a
   value. After the two last changes above, Chichijima and Naha were built again the same way. Against the source files, 1 m data differs by 0.02 to 0.10 m in the median. Heights below 0 m in Tokyo and Nobi are kept.
 - To do for the site: it draws heights below 0 m in the colour of the sea.
+
+## Y42: water on the page, and land below 0 m (2026-12-27, Hidenori: prepare it, and compare with water from vector data)
+
+- The page painted everything up to 0.4 m as water. With all of Japan, the land below 0 m (Koto in Tokyo, Nobi,
+  Hachirogata) would have looked like sea.
+- Compared on a small file made from the national sources (852 finest tiles there) and on `hokkaido`: (a) water by height,
+  only near 0 m; (b) water areas of GSI's optimal vector tiles (`stars.optgeo.org/bvmap`, layer `WA`); (c) both.
+  - By height alone, land that crosses 0 m keeps blotches of water, and rivers whose surface is below 0 m are lost (Tokyo; the
+    new Kushiro river is about -1 m in the GSI data).
+  - The vector areas are right in all of these places, but the tiles for zoom 7 and below hold no sea.
+- Proposed: (c). By height below zoom 8, vector areas from zoom 8; by height also up to zoom 11 when the map is tilted beyond 45
+  degrees, as the distance needs coarser tiles; by height everywhere when the vector tiles do not arrive.
+- Land below 0 m has its own tint, a cooler green, darker down to -5 m.
+- The page then depends on a second host for its water, about 0.02 MB a view in the test. Water newer or older than the
+  heights can differ from them. Until the vector tiles have come, the sea shows in the land colour for a moment.

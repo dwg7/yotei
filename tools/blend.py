@@ -5,7 +5,8 @@
 # streaks). Applied from coarse to fine (10 m under 5 m, then that under 1 m). The sea tier is never changed.
 # Water that the coarser data holds as exactly 0 m (patches of about 1 ha or more; smaller ones are gaps in the 10 m data
 # or land) is not shifted, and the shift grows from 0 over WATER pixels from it (Y41); else it became a hollow or a mound
-# at the shore. The offset is limited to +-10 m (Y13). Writes work_<site>_F10/n13 (YOTEI_BLEND_CAP=0: no limit, work_<site>_F)
+# at the shore. The shift takes nothing below 0 m, unless the coarser value or the finer edge there is lower itself (Y41).
+# The offset is limited to +-10 m (Y13). Writes work_<site>_F10/n13 (YOTEI_BLEND_CAP=0: no limit, work_<site>_F)
 # from work_<site>/n13L (tools/resample.py --layers), tile by tile with a halo.
 # Setup once: /opt/homebrew/bin/python3 -m venv --system-site-packages .venv && .venv/bin/python -m pip install scipy
 # Run: YOTEI_SITE=chikyu .venv/bin/python -I tools/blend.py < /dev/null
@@ -71,7 +72,9 @@ def feather(fine, under):
     water = large(other & (under == 0))
     if (water & apply).any():
         w = w * np.clip(ndimage.distance_transform_edt(~water) / WATER, 0, 1)
-    out[apply] = (under[apply] + w[apply] * off[apply]).astype(np.float32)
+    moved = under[apply] + w[apply] * off[apply]
+    floor = np.minimum(np.minimum(under[apply], fine[sr[apply], sc[apply]]), 0)   # land is not pushed under 0 m (Y41)
+    out[apply] = np.maximum(moved, floor).astype(np.float32)
     return out, d[seed]
 
 

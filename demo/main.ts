@@ -41,10 +41,10 @@ const LOW = "#98ba8e";
 const colors: any = ["interpolate", ["linear"], ["elevation"],
   -5, "#6f9a8c", -0.25, "#86ad8f", 0.5, LOW, 120, "#acc68e", 320, "#cdcd8e", 600, "#dcbd82", 950, "#d3ae86",
   1350, "#b9998f", 1650, "#d6cbc7", 1900, "#fbfaf7"];
-// Water, painted over the shade so that it keeps its own colour: the deep blue of dorayaki. Heights alone cannot tell a
+// Water, painted over the shade so that it keeps its own colour: a deep teal near the cool shade (Y43). Heights alone cannot tell a
 // river from the ground beside it where both are near or under 0 m, so from zoom 8 the water areas of GSI's vector tiles
 // are painted. Their tiles for zoom 7 and below hold no sea; there, what stands at 0 m (to 0.4 m: rivers) is water (Y42).
-const WATER = "#14304a", CLEAR = "rgba(20, 48, 74, 0)", VECTOR_FROM = 8;
+const WATER = "#2f5d6e", CLEAR = "rgba(47, 93, 110, 0)", VECTOR_FROM = 8;
 const water: any = ["interpolate", ["linear"], ["elevation"], -0.3, CLEAR, -0.1, WATER, 0.4, WATER, 0.6, CLEAR];
 const bvmap = { type: "vector" as const, tiles: ["https://stars.optgeo.org/bvmap/{z}/{x}/{y}"], minzoom: VECTOR_FROM, maxzoom: 16 };
 

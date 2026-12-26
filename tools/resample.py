@@ -60,9 +60,10 @@ def vrt(tier):
 
 def sample_tier(tier, lon, lat):
     """Samples of one tier. When the files are a part of a tier (FILES), sea without a GLO-30 file is 0 m: a hole in
-    the mosaic reads 0 but beyond its edge there is nothing, and that edge differs from block to block."""
+    the mosaic reads 0 but beyond its edge there is nothing, and that edge differs from block to block. GLO-30 holds
+    false heights below 0 m at the foot of sea cliffs; it is read as 0 m there (Y41)."""
     out = _sample(tier, lon, lat)
-    return np.where(np.isnan(out), 0, out).astype(np.float32) if FILES is not None and tier == "jpnationalsea" else out
+    return np.where(out > 0, out, 0).astype(np.float32) if FILES is not None and tier == "jpnationalsea" else out
 
 
 def _sample(tier, lon, lat):

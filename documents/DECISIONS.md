@@ -454,3 +454,31 @@ After the Chikyu and Yotei rebuild (same check): median 0.00 m at every level, i
 - Hidenori confirmed deleting `yotei`, `chikyu`, `shiripa` and `oshima` `.equat` from Source Cooperative.
   `tools/withdraw.sh` puts the new data README in place first, then deletes them. Copies stay in the local `dist/`.
 - `aws s3 cp` did not get 9 GB through, as one part that fails for good starts the file over; `tools/put_large.py` does.
+
+## Y41: all of Japan (2026-12-26, Hidenori: start approved; mend what can be mended first)
+
+- Same way as Hokkaido, site `japan`: 803,621 finest tiles with GSI files, 837,487 with the ring, 403 blocks. Estimate:
+  about 4 days, 880 GB of grids, a file of about 43 GB. Packing at that size was tried with made-up tiles: 269 MB of
+  memory, 11 min. Hokkaido stays as published until it is decided whether the national file replaces it.
+- Seam rule, water: patches at exactly 0 m in the coarser data of at least 4,000 pixels (about 1 ha) are not shifted, and
+  the shift grows from 0 over 8 pixels from them. A first version took every pixel at 0 m for water; that made pits
+  and mounds in the zero-metre land of Nobi, where 0 m is also a height.
+- Seam rule, floor: the trial then showed low shores pushed under 0 m (Chichijima, by up to 9 m). The shift now takes
+  nothing below 0 m unless the coarser value or the finer edge there is lower itself. On 67 tiles with low ground from
+  seven blocks: where the finer edge is above 0 m this is gone; the low ground of Tokyo and Nobi stays.
+- GLO-30: it holds false heights below 0 m at the foot of sea cliffs (Chichijima, down to -14 m); where it is used, they
+  are read as 0 m. In 65 blocks, 300 of its posts below -1 m have no GSI data, all where GSI leaves water empty.
+- Guards, after what went wrong or nearly did in Hokkaido, and a review by a second agent (reading only):
+  - a source file that changes during the run stops it; each block records the code that made it, and blocks of other
+    code are not mixed in; marks are written only once the data is on the disk;
+  - every step checks the free space first and leaves 60 GB; the workers end with their parent;
+  - `bundle` refuses a set that is not complete, and inflates every stored tile;
+  - the order check and the filling from GLO-30 read their mosaics in parts (43 GB in one array before);
+  - GDAL no longer lists the source folder (422,000 names) each time it opens a file.
+- `tools/check_order.py` on all of Japan: 5 m, 19,655 telling points in 55,916 meshes; 10 m, 121,423 points in 96 meshes;
+  the worse product wins at none.
+- 21 sea cells have no GLO-30 file; Copernicus answers 404 for all of them, so they are 0 m.
+- Trial through `run_area.sh`: eight blocks (Nobi, Tokyo, the east of Hokkaido, Mt. Fuji, Naha, Chichijima, Nagasaki,
+  Tomakomai), 24,720 finest tiles, 2 h 35 min; `equat verify` and `equat check` pass on all 33,255 tiles; no pixel without a
+  value. After the two last changes above, Chichijima and Naha were built again the same way. Against the source files, 1 m data differs by 0.02 to 0.10 m in the median. Heights below 0 m in Tokyo and Nobi are kept.
+- To do for the site: it draws heights below 0 m in the colour of the sea.

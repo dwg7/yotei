@@ -497,3 +497,16 @@ After the Chikyu and Yotei rebuild (same check): median 0.00 m at every level, i
 - Land below 0 m has its own tint, a cooler green, darker down to -5 m.
 - The page then depends on a second host for its water, about 0.1 to 0.2 MB a view in the test. Water newer or older than the
   heights can differ from them. Until the vector tiles have come, the sea shows in the land colour for a moment.
+
+## Y43: water in deep teal, `#2f5d6e` (2026-12-27, Hidenori)
+
+- Replaces the deep blue `#14304a` (Y32), for the sea, rivers and lakes alike, in one flat colour. The land keeps its tints.
+- Compared over six views (Hokkaido, Oshima, Shiripa in 3D, Kushiro, Lake Toya, Tokyo's land below 0 m). Contrast to the
+  lowland green: deep blue 6.3, deep teal 3.4, pale blue `#b4d2dc` and mid teal `#6d9fae` 1.35 each.
+  - The deep blue cuts the land out and draws the eye first. The deep teal steps back, still shows narrow rivers, and is close
+    to the cool shade of the relief (`#375f64`) in lightness and strength.
+  - The pale and mid colours lose the rivers in the plain; the mid one is also hard to tell from land below 0 m.
+  - A bluer `#38678a` came second: it competes with the warm heights.
+- Not taken: rivers and lakes lighter than the sea (the vector tiles class part of the sea off Shiripa otherwise, which gave a
+  square of river colour), and a light band along the coast (it spilled over the land and looked like depth, which we do not have).
+- In a simulation of red- and green-blind sight (Machado 2009) the difference to the land is about the same as in normal sight.

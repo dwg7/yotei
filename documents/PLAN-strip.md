@@ -129,7 +129,8 @@ GLO-30 cells.
   Where they have no tile, the sea shows in the land colour; where a tile of theirs reaches abroad, its water lies over
   the land as a straight-edged block. Without the vector tiles (water by height) the same views are right. The page will
   need to know where Japan ends, or a water source for the world. The live page uses the same rule and shows Korea's
-  coarse terrain from `japan.equat`, so it is likely affected too (not checked).
+  coarse terrain from `japan.equat`, so it is likely affected too (not checked). Since then the page takes water from a
+  tile set of the whole world (Y48).
 
 ## 12. Trial T3 (measured, `tools/strip.py`)
 

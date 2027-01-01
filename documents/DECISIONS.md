@@ -510,3 +510,33 @@ After the Chikyu and Yotei rebuild (same check): median 0.00 m at every level, i
 - Not taken: rivers and lakes lighter than the sea (the vector tiles class part of the sea off Shiripa otherwise, which gave a
   square of river colour), and a light band along the coast (it spilled over the land and looked like depth, which we do not have).
 - In a simulation of red- and green-blind sight (Machado 2009) the difference to the land is about the same as in normal sight.
+
+## Y44: the national file is built and checked (2027-01-01, Hidenori: go on with the checks)
+
+Measured, on `dist/japan.equat` from the run through `run_area.sh` (code `da8dc89`). Not published.
+
+- The run: from 2026-12-26 10:51 to 2026-12-30 07:37, 403 blocks and 837,487 finest tiles with no error; the grids took
+  about 75 h of it, with another heavy job sharing the machine. The file: 1,127,289 tiles, Norder 0 to 13, 46.0 GB
+  (43 GB estimated). `equat verify` and `equat check` pass on it.
+- The file against the grids it was made from, decoded with the plugin's decoder: Norder 0 to 5 are equal; 6 and 7 differ
+  by at most 0.5 m, Norder 13 (3,000 random tiles) by at most 0.125 m, as the steps of the coding. The grids of Norder 8 to 12
+  are deleted after coding to save room; there each tile was compared with the mean of its four children in the same
+  file (60 tiles a level): mean 0.04 to 0.19 m, at most 0.75 m. The "hpxd versions 1, 2" that `equat check` reports are the
+  tiles coded with `div` 1, as meant.
+- The grids against the source files, read with GDAL at the point, in every block: no pixel without a value; heights
+  -15.7 to 2,782 m. Points off by more than the relief around them plus 0.5 m: 1 m data 0 of 29,118; 5 m 7 of 9,857;
+  10 m 113 of 4,319 (Hokkaido, Y39: 13 of 812); GLO-30 sea 6 of 52,466.
+  - Five of them were made again from the sources with the production code, and gave the same value. On 10 m data, all
+    but nine are within the 10 m the seam rule may shift. The nine are exactly 0 m: the coastal strip of Y15, where 10 m
+    data next to both the sea and finer data is not used (DATA.md, limits). One of them is a 5 m point that lies on
+    the edge of the 5 m data, where the resampler finds no 5 m value.
+  - The GLO-30 points are 0 m in the source and -0.7 to -1.5 m in the file: the shift below 0 m that the floor rule
+    allows where the finer edge is lower.
+- Steps, on 30,342 finest tiles (every block border among them): across a block border 0.32 m on average, across other
+  tile edges 0.32 m, inside tiles 0.32 m.
+- On the page, served locally with its extent widened in a copy, at ten views (all of Japan, Koto, Nobi, Mt. Fuji
+  tilted, Naha, Chichijima, the Seto Inland Sea, Sanriku, the south of Kyushu, Tsushima): no error; land below 0 m in its
+  own tint.
+- Before the national file can be shown: the page's extent (`BOUNDS`) and the name of the file are those of Hokkaido. At
+  the scales that show all of Japan, the Korean peninsula and the Russian coast show from GLO-30, with the stepped edge
+  of the tiles that hold it (Sakhalin does the same in `hokkaido`). Whether to change that is left to the decision to publish.

@@ -3,7 +3,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { Protocol, EqualTilesArchive } from "../work/ext/plugin/build/index.js";
 import { open } from "@equat/reader";
 import { ScaleDenominatorControl } from "../work/ext/scale-control/src/index";
-import { APPROVAL_NUMBER, BOUNDS, DATA, DATA_BASE, REPO_URL, VIEWS, type View } from "./config";
+import { APPROVAL_NUMBER, BOUNDS, DATA, DATA_BASE, GROUPS, OVERVIEW, REPO_URL, VIEWS, type View } from "./config";
 
 maplibregl.setWorkerUrl(new URL("maplibre-gl-worker.mjs", location.href).href);
 const q = new URLSearchParams(location.search);
@@ -80,9 +80,9 @@ const named = (): View | undefined => VIEWS.find((v) => v.id === location.hash.s
 const camera = ({ center, zoom, pitch, bearing }: View) => ({ center, zoom, pitch, bearing });
 const [west, south, east, north] = BOUNDS;
 
-// no flight: it would fetch tiles all the way. The overview takes the zoom that shows the whole extent.
+// no flight: it would fetch tiles all the way. The overview takes the zoom that shows OVERVIEW whole.
 function look(m: maplibregl.Map, v: View) {
-  if (v === VIEWS[0]) m.fitBounds(BOUNDS, { padding: 20, pitch: 0, bearing: 0, animate: false });
+  if (v === VIEWS[0]) m.fitBounds(OVERVIEW, { padding: 20, pitch: 0, bearing: 0, animate: false });
   else m.jumpTo(camera(v));
 }
 
@@ -147,12 +147,25 @@ function go(v: View) {
   if (v.pitch && !terrain) { setTerrainButton(true); map.setTerrain({ source: "dem-terrain", exaggeration: 1 }); }
   look(map, v);
 }
-for (const v of VIEWS) {
-  const b = document.createElement("button");
-  b.textContent = t(v.ja, v.en);
-  b.onclick = () => go(v);
-  $("views").append(b);
+// A menu, not a row of buttons: places are grouped, and more can come. After a choice it shows its prompt again, so that
+// the same place can be chosen once more to go back to it.
+const menu = $("views") as HTMLSelectElement;
+const prompt = new Option(t("場所へ移動", "Go to a place"), "", true, true);
+prompt.disabled = true;
+menu.append(prompt);
+for (const [g, label] of Object.entries(GROUPS)) {
+  const og = document.createElement("optgroup");
+  og.label = t(label.ja, label.en);
+  for (const v of VIEWS.filter((v) => v.group === g)) og.append(new Option(t(v.ja, v.en), v.id));
+  menu.append(og);
 }
+menu.onchange = () => {
+  const v = VIEWS.find((v) => v.id === menu.value);
+  menu.selectedIndex = 0;
+  if (v) go(v);
+};
+menu.title = t("場所へ移動", "Go to a place");
+menu.setAttribute("aria-label", t("場所へ移動", "Go to a place"));
 $("terrain").onclick = () => {
   setTerrainButton(!terrain);
   if (!map) return;
@@ -168,8 +181,8 @@ $("about").title = t("このサイトについて", "About");
 $("terrain").textContent = t("傾ける", "Tilt");
 $("terrain").title = t("地形を傾けて表示", "Tilt the terrain");
 $("lead").textContent = t(
-  "地理院の標高を、面積が等しいタイル(EqualTiles)に一度だけ再標本化した試作。北海道全域(択捉島まで)、最も細かいところで約 1.5 m。海は GLO-30。地図をクリックすると標高。",
-  "A prototype: GSI elevation resampled once onto equal-area tiles (EqualTiles). All of Hokkaido up to Etorofu, about 1.5 m at the finest; the sea is GLO-30. Click the map for a height.");
+  "地理院の標高を、面積が等しいタイル(EqualTiles)に一度だけ再標本化した試作。日本全国(択捉島まで)、最も細かいところで約 1.5 m。海と国外は GLO-30。地図をクリックすると標高。",
+  "A prototype: GSI elevation resampled once onto equal-area tiles (EqualTiles). All of Japan up to Etorofu, about 1.5 m at the finest; the sea and the land abroad are GLO-30. Click the map for a height.");
 // The approval wording is the Japanese legal one, whatever the language.
 const approved = APPROVAL_NUMBER && `測量法に基づく国土地理院長承認(使用)${APPROVAL_NUMBER}`;
 $("status").textContent = approved || t("使用承認 申請中", "Approval pending");

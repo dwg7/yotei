@@ -71,3 +71,24 @@ Needed when GSI announces new editions (none as of 2026-12-23, see DECISIONS.md 
 Each `.equat` records the editions it was made from in its metadata (`editions`).
 
 To publish: `sh tools/upload.sh` in a shell where `source-coop login` was done.
+
+### Uploading from another machine
+
+When the machine that built the file cannot log in to Source Cooperative, another one that can pulls the file over SSH in
+checked chunks of 1 GiB (`tools/chunks.py`) and uploads it from a clone of this repository. Nothing but the file moves;
+the credentials stay on the uploading machine.
+
+```sh
+# on the building machine: SHA-256 of the whole file and of each chunk (reads the file once)
+python3 -I tools/chunks.py manifest dist/japan.equat          # writes work/upload/japan.equat.chunks.json
+# on the uploading machine, in a clone where source-coop/README.md already lists the file with its SHA-256
+scp <host>:<repo>/work/upload/japan.equat.chunks.json work/upload/
+python3 -I tools/chunks.py fetch <host> <repo>/dist/japan.equat work/upload/japan.equat.chunks.json work/chunks
+python3 -I tools/chunks.py join work/upload/japan.equat.chunks.json work/chunks dist/japan.equat
+sh tools/upload.sh japan
+```
+
+`fetch` reads each chunk with `ssh <host> dd`, checks it and reads it again if it does not match; run it again after a
+stop and it goes on (`UPLOAD_WORKERS` chunks at a time, default 3). `join` appends the chunks in order, deleting each once
+it is in, so the uploading machine needs room for the file and a few chunks; it goes on after a stop too, and checks the
+SHA-256 of the whole file at the end. `upload.sh` then refuses the file unless it is the one the README describes.

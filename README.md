@@ -14,7 +14,7 @@ Scope: the data covers all of Japan; the use approval was applied for the whole 
 
 - Demo: <https://dwg7.unopengis.org/yotei/>
 - Data: <https://data.source.coop/smartmaps/foil4gr1/yotei/japan.equat> (46.05 GB; read by range requests, SHA-256 in
-  [its README](source-coop/README.md)); `hokkaido.equat` (9.06 GB) stays beside it for now
+  [its README](source-coop/README.md)); `hokkaido.equat` (9.06 GB) stays beside it until 2027-01-08
 - Documents: [documents/](documents/README.md)
 
 ## Area
@@ -23,7 +23,7 @@ Scope: the data covers all of Japan; the use approval was applied for the whole 
 at the coarser levels, the land abroad (Y41, Y44).
 
 `hokkaido`: Hokkaido with its islands, the Northern Territories (up to Etorofu) included. 北海道全土(択捉島まで)。It lies
-inside `japan`, which was built with the seam rules of 2026-12-26 (Y41); it stays for now for those who use it (Y45).
+inside `japan`, which was built with the seam rules of 2026-12-26 (Y41); it stays until 2027-01-08 and is then withdrawn (Y45).
 
 The files made before it, `yotei`, `chikyu`, `shiripa` and `oshima` (Mt. Yotei, Cape Chikyu, Mt. Shiripa and the Oshima
 Peninsula), lie inside it and were withdrawn on 2026-12-26.

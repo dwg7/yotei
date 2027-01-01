@@ -547,7 +547,8 @@ Measured, on `dist/japan.equat` from the run through `run_area.sh` (code `da8dc8
   machine pulls it over SSH in checked 1 GiB chunks (`tools/chunks.py`, BUILD.md) and uploads it with `tools/upload.sh`. The
   credentials stay there; only the file moves. Measured: 43 chunks, one connection, 10.2 MB/s, 74 min for fetch and join, no
   retry; the joined file has the SHA-256 of the original. The upload itself still waits for the use approval and Hidenori's go.
-- `hokkaido.equat` stays beside `japan.equat` for now (it lies inside it; `japan` has the seam rules of Y41).
+- `hokkaido.equat` stays beside `japan.equat` for one week after `japan.equat` is published, until 2027-01-08, and is then
+  withdrawn (it lies inside it; `japan` has the seam rules of Y41). The deletion itself still needs Hidenori's go on the day.
 - The land abroad that GLO-30 shows at the overview scales, with the stepped edge of its tiles (Y44), stays as it is. It is to
   be done better when the data goes beyond Japan, Asia perhaps first.
 - The page gets its places from a menu grouped by region instead of a row of buttons, so that more can come (PR 16).

@@ -16,8 +16,8 @@ sea and, at the coarser levels, the land abroad.
 | `japan.equat` | all of Japan, from Yonaguni and Okinotorishima to Minamitorishima and Etorofu | 46,045,475,698 | `5dcf7196faf80f5ad0b29de1dffa29993f49a367932e9fdd4cd909f606c8a0b4` |
 | `hokkaido.equat` | Hokkaido with its islands, the Northern Territories included | 9,057,215,033 | `bdf9c40dc8d2c006bda62cb7ba61a85096b377d03932e2a4888f21d67c3cb785` |
 
-`japan.equat` covers Hokkaido too, built with the seam rules of 2026-12-26; `hokkaido.equat`, built before them, stays for
-now for those who use it.
+`japan.equat` covers Hokkaido too, built with the seam rules of 2026-12-26. `hokkaido.equat`, built before them, stays until
+2027-01-08 and is then withdrawn: please move to `japan.equat`.
 
 Format: [`.equat`](https://github.com/hfu/equat) (version 0.1 draft), read with HTTP Range requests. Where GSI has no 1 m
 or 5 m data (in the far east of Hokkaido, for example) the source is 10 m data. The file is overwritten when rebuilt; a

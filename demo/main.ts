@@ -41,18 +41,19 @@ const LOW = "#98ba8e";
 const colors: any = ["interpolate", ["linear"], ["elevation"],
   -5, "#6f9a8c", -0.25, "#86ad8f", 0.5, LOW, 120, "#acc68e", 320, "#cdcd8e", 600, "#dcbd82", 950, "#d3ae86",
   1350, "#b9998f", 1650, "#d6cbc7", 1900, "#fbfaf7"];
-// Water, painted over the shade so that it keeps its own colour: a deep teal near the cool shade (Y43). Heights alone cannot tell a
-// river from the ground beside it where both are near or under 0 m, so from zoom 8 the water areas of GSI's vector tiles
-// are painted. Their tiles for zoom 7 and below hold no sea; there, what stands at 0 m (to 0.4 m: rivers) is water (Y42).
-const WATER = "#2f5d6e", CLEAR = "rgba(47, 93, 110, 0)", VECTOR_FROM = 8;
-const water: any = ["interpolate", ["linear"], ["elevation"], -0.3, CLEAR, -0.1, WATER, 0.4, WATER, 0.6, CLEAR];
-const bvmap = { type: "vector" as const, tiles: ["https://stars.optgeo.org/bvmap/{z}/{x}/{y}"], minzoom: VECTOR_FROM, maxzoom: 16 };
+// Water, painted over the shade so that it keeps its own colour: a deep teal near the cool shade (Y43). It comes from a
+// vector tile set of the whole world (OpenStreetMap water in the OpenMapTiles schema, served by stars.optgeo.org), at
+// every zoom (Y48). Only when those tiles do not arrive is water what stands at 0 m (to 0.4 m), so that the sea never
+// looks like land.
+const WATER = "#2f5d6e", CLEAR = "rgba(47, 93, 110, 0)";
+const byHeight: any = ["interpolate", ["linear"], ["elevation"], -0.3, CLEAR, -0.1, WATER, 0.4, WATER, 0.6, CLEAR];
+const omt = { type: "vector" as const, tiles: ["https://stars.optgeo.org/openstreetmap_jp_planet/{z}/{x}/{y}"], maxzoom: 14 };
 
 const style = (): maplibregl.StyleSpecification => {
   const dem = { type: "raster-dem" as const, url: `equaltiles://${DATA}`, tileSize: 512, encoding: "terrarium" as const, bounds: BOUNDS };
   return {
     version: 8,
-    sources: { dem, "dem-terrain": dem, bvmap },
+    sources: { dem, "dem-terrain": dem, omt },
     layers: [
       { id: "bg", type: "background", paint: { "background-color": WATER } },
       { id: "color", type: "color-relief", source: "dem", paint: { "color-relief-color": colors } } as any,
@@ -62,8 +63,9 @@ const style = (): maplibregl.StyleSpecification => {
         "hillshade-highlight-color": ["rgba(255, 241, 201, 0.5)", "rgba(255, 217, 160, 0.5)", "rgba(255, 255, 255, 0.4)"],
         "hillshade-shadow-color": ["rgba(60, 72, 110, 0.7)", "rgba(85, 72, 110, 0.5)", "rgba(55, 95, 100, 0.5)"],
       } } as any,
-      { id: "water", type: "color-relief", source: "dem", maxzoom: VECTOR_FROM, paint: { "color-relief-color": water } } as any,
-      { id: "water-areas", type: "fill", source: "bvmap", "source-layer": "WA", minzoom: VECTOR_FROM, paint: { "fill-color": WATER } },
+      { id: "water", type: "color-relief", source: "dem", layout: { visibility: "none" }, paint: { "color-relief-color": byHeight } } as any,
+      { id: "water-areas", type: "fill", source: "omt", "source-layer": "water", filter: ["!=", ["get", "brunnel"], "tunnel"],
+        paint: { "fill-color": WATER } },
     ],
     terrain: { source: "dem-terrain", exaggeration: 1 },
   };
@@ -105,21 +107,13 @@ async function start() {
     if (!location.hash) look(m, first);
     m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
     m.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution:
-      "国土地理院 基盤地図情報(数値標高モデル)を加工して作成 / GSI DEM, processed · 水域: 国土地理院最適化ベクトルタイル / water: GSI vector tiles · produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved" }), "bottom-right");
+      "国土地理院 基盤地図情報(数値標高モデル)を加工して作成 / GSI DEM, processed · 水域 / water: © OpenMapTiles © OpenStreetMap contributors · produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved" }), "bottom-right");
     m.addControl(new maplibregl.ScaleControl(), "bottom-right"); // added after, so it sits above the attribution
     m.addControl(new ScaleDenominatorControl(), "bottom-right"); // 1:25,000; keeps the URL hash; above the scale bar
-    // Tilted far, the distance would need vector tiles of zoom 7 and below, which hold no sea: water by height there too.
-    let waterTo = VECTOR_FROM, noVector = false;
-    const waterZoom = () => {
-      const z = noVector ? 24 : m.getPitch() > 45 ? VECTOR_FROM + 3 : VECTOR_FROM;
-      if (z !== waterTo && m.getLayer("water")) m.setLayerZoomRange("water", 0, waterTo = z);
-    };
-    m.on("load", waterZoom);
-    m.on("pitch", waterZoom);
     m.on("error", (e: any) => {
       (w.__log ??= []).push(String(e.error?.message ?? e));
-      // no vector tiles: water by height at every zoom, else the sea would look like land
-      if (e.sourceId === "bvmap") { noVector = true; waterZoom(); }
+      // no vector tiles: water by height, else the sea would look like land
+      if (e.sourceId === "omt" && m.getLayer("water")) m.setLayoutProperty("water", "visibility", "visible");
     });
     m.on("click", (e) => {
       const h = m.queryTerrainElevation(e.lngLat);

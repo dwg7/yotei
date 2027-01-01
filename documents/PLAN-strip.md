@@ -90,6 +90,7 @@ Estimated:
 | T6 | download GLO-30, build, check, publish (Hidenori's go) | |
 | E1 | eastwards to 180°, with New Zealand's 1 m | |
 | W1 | westwards, by ranges | |
+| A1 | after Tasuki: a set for Asia and Africa (Y48) | |
 
 ## 8. With mapterhorn
 

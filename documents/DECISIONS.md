@@ -553,3 +553,12 @@ Measured, on `dist/japan.equat` from the run through `run_area.sh` (code `da8dc8
   be done better when the data goes beyond Japan, Asia perhaps first.
 - The page gets its places from a menu grouped by region instead of a row of buttons, so that more can come (PR 16).
 - The first view shows Yonaguni to Etorofu, the Ogasawara Islands included; the whole extent would make the main islands small.
+
+## Y46: `japan.equat` is published; next, a strip from pole to pole (2027-01-01, Hidenori)
+
+- Published on Source Cooperative from the other machine (Y45), 15:07 JST. The public file was read back whole from the building machine:
+  46,045,475,698 bytes, SHA-256 as in its README. The page reads it (PR 16); seen on the live site at six views, no error.
+- Next product: a range of longitude holding Japan, from pole to pole, with mapterhorn's sources; Japan as in
+  `japan.equat`; then eastwards to 180 degrees, then westwards. Plan and first measurements: PLAN-strip.md.
+- The disk holding the source store stopped mounting on 2027-01-01 (no partition table read; the drive reports no
+  fault). The strip does not need it. A rebuild of `japan` does.

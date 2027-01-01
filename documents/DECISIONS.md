@@ -562,3 +562,10 @@ Measured, on `dist/japan.equat` from the run through `run_area.sh` (code `da8dc8
   `japan.equat`; then eastwards to 180 degrees, then westwards. Plan and first measurements: PLAN-strip.md.
 - The disk holding the source store stopped mounting on 2027-01-01 (no partition table read; the drive reports no
   fault). The strip does not need it. A rebuild of `japan` does.
+
+## Y47: Tasuki (2027-01-01, Hidenori)
+
+- The next product is named **Tasuki** (`tasuki.equat`): 120 to 155 degrees east, pole to pole, steps of 1 m abroad,
+  first from `japan.equat` and GLO-30 alone (PLAN-strip.md).
+- The first trial across Japan's edge (Tsushima and Busan) keeps every value of Japan. It showed that the page's water
+  from GSI's vector tiles is wrong abroad; the page needs another rule before Tasuki is shown.

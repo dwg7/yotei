@@ -7,16 +7,20 @@ These files may change or be withdrawn.
 `hokkaido.equat`; please use that one. If you hold a copy of `yotei`, `chikyu` or `shiripa` taken before 2026-12-24, do not
 use it: heights in it can be wrong by up to about 67 m.
 
-Elevation of the whole of Hokkaido up to Etorofu, resampled once onto EqualTiles A (HEALPix NESTED, authalic latitude,
-GRS80), Norder 13 (about 1.55 m) down to 0, 512 x 512 per tile, `hpxd` version 2. Copernicus GLO-30 is used only where GSI
-has no data (mainly the sea).
+Elevation of all of Japan, resampled once onto EqualTiles A (HEALPix NESTED, authalic latitude, GRS80), Norder 13
+(about 1.55 m) down to 0, 512 x 512 per tile, `hpxd` version 2. Copernicus GLO-30 is used only where GSI has no data: the
+sea and, at the coarser levels, the land abroad.
 
 | file | area | bytes | SHA-256 |
 |---|---|---|---|
+| `japan.equat` | all of Japan, from Yonaguni and Okinotorishima to Minamitorishima and Etorofu | 46,045,475,698 | `5dcf7196faf80f5ad0b29de1dffa29993f49a367932e9fdd4cd909f606c8a0b4` |
 | `hokkaido.equat` | Hokkaido with its islands, the Northern Territories included | 9,057,215,033 | `bdf9c40dc8d2c006bda62cb7ba61a85096b377d03932e2a4888f21d67c3cb785` |
 
-Format: [`.equat`](https://github.com/hfu/equat) (version 0.1 draft), read with HTTP Range requests. In the far east the
-source is 10 m data for the most part. The file is overwritten when rebuilt; a different area gets a new name. Its metadata
+`japan.equat` covers Hokkaido too, built with the seam rules of 2026-12-26; `hokkaido.equat`, built before them, stays for
+now for those who use it.
+
+Format: [`.equat`](https://github.com/hfu/equat) (version 0.1 draft), read with HTTP Range requests. Where GSI has no 1 m
+or 5 m data (in the far east of Hokkaido, for example) the source is 10 m data. The file is overwritten when rebuilt; a different area gets a new name. Its metadata
 lists the editions of the source files it was made from (`editions`).
 
 Code, documents and known limits: <https://github.com/dwg7/yotei>. Demo: <https://dwg7.unopengis.org/yotei/>.

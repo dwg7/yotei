@@ -84,7 +84,7 @@ Estimated:
 |---|---|---|
 | T1 | measurements of section 4 | done 2027-01-01, Antarctica excepted |
 | T2 | trial: two blocks across Japan's edge (Tsushima and Busan): take over, GLO-30 abroad | done 2027-01-01, see section 11 |
-| T3 | several faces: a trial across faces 1, 5, 6 and 9, and at both poles | `equat verify` and `check` pass; no missing pixel at face edges |
+| T3 | several faces: a trial across faces 1, 5, 6 and 9, and at both poles | done 2027-01-02, see section 12 |
 | T4 | viewer: mixed finest Norder, globe, poles | seen on the local page |
 | T5 | independent review of this plan and of T2 and T3 | before the full build (CLAUDE.md) |
 | T6 | download GLO-30, build, check, publish (Hidenori's go) | |
@@ -130,3 +130,21 @@ GLO-30 cells.
   the land as a straight-edged block. Without the vector tiles (water by height) the same views are right. The page will
   need to know where Japan ends, or a water source for the world. The live page uses the same rule and shows Korea's
   coarse terrain from `japan.equat`, so it is likely affected too (not checked).
+
+## 12. Trial T3 (measured, `tools/strip.py`)
+
+Eleven N7 blocks (face:x,y): 6:0,127, 6:18,98 (New Ireland), 9:127,125 (Biak), 5:127,28 and 1:0,28 (Mindanao, one on
+each side of the edge between faces 5 and 1), 9:99,127 (Timor), 9:125,102 (New Guinea), 1:110,105 (New Siberia),
+9:34,27 (Adélie Land), 9:0,0 (the South Pole) and 1:36,8 (Guam).
+
+- 248 tiles on faces 1, 5, 6 and 9, 12.5 MB packed, 49 s. `equat verify` and `check` pass. No pixel of Japan differs.
+- 199 random pixels abroad: none more than 2 m outside the range of the GLO-30 posts around it (worst 0.7 m).
+- On a local copy of the page with wider bounds, terrain shows on all four faces, and the join between faces 5 and 1
+  on Mindanao cannot be seen. One face edge on land was looked at, no other.
+- The South Pole block decodes (highest point 2,954 m at 89.3°S) but was not seen: the page's Mercator view ends near
+  85°. The block at 6:0,127 is all sea and has no tile of its own. There is no land at the North Pole; New Siberia is
+  the northernmost block.
+- **Found: a cell that had not been fetched was silently read as sea** (one cell of Mindanao in the first run).
+  `strip.py` now takes the publisher's `tileList.txt` and stops when a listed cell is missing. The full build must keep
+  this rule. T2 was run again with it: no cell was missing and the output is identical.
+- For T4: the page keeps both the view and the terrain source inside Japan's bounds; both must follow the file's extent.

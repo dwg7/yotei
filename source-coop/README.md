@@ -20,8 +20,8 @@ sea and, at the coarser levels, the land abroad.
 now for those who use it.
 
 Format: [`.equat`](https://github.com/hfu/equat) (version 0.1 draft), read with HTTP Range requests. Where GSI has no 1 m
-or 5 m data (in the far east of Hokkaido, for example) the source is 10 m data. The file is overwritten when rebuilt; a different area gets a new name. Its metadata
-lists the editions of the source files it was made from (`editions`).
+or 5 m data (in the far east of Hokkaido, for example) the source is 10 m data. The file is overwritten when rebuilt; a
+different area gets a new name. Its metadata lists the editions of the source files it was made from (`editions`).
 
 Code, documents and known limits: <https://github.com/dwg7/yotei>. Demo: <https://dwg7.unopengis.org/yotei/>.
 

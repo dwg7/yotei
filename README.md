@@ -7,7 +7,7 @@ every place alike.
 
 国土地理院の標高データを、面積が等しいタイル(EqualTiles)に一度だけ再標本化する試作です。
 
-**Status (2026-12-26): preparation.** Survey Act (測量法) use approval has been applied for and is pending.
+**Status (2027-01-01): preparation.** Survey Act (測量法) use approval has been applied for and is pending.
 The data here may change or be withdrawn.
 
 Scope: the data covers all of Japan; the use approval was applied for the whole country.

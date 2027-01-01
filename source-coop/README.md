@@ -1,6 +1,6 @@
 # Project Yotei: elevation tiles on EqualTiles (preparation)
 
-**Status (2026-12-26): preparation.** Survey Act (測量法) use approval has been applied for and is pending.
+**Status (2027-01-01): preparation.** Survey Act (測量法) use approval has been applied for and is pending.
 These files may change or be withdrawn.
 
 **Withdrawn on 2026-12-26:** `yotei.equat`, `chikyu.equat`, `shiripa.equat` and `oshima.equat`. The four areas are inside

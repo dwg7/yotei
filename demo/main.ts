@@ -3,7 +3,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { Protocol, EqualTilesArchive } from "../work/ext/plugin/build/index.js";
 import { open } from "@equat/reader";
 import { ScaleDenominatorControl } from "../work/ext/scale-control/src/index";
-import { APPROVAL_NUMBER, BOUNDS, DATA, DATA_BASE, OVERVIEW, REPO_URL, VIEWS, type View } from "./config";
+import { APPROVAL_NUMBER, BOUNDS, DATA, DATA_BASE, GROUPS, OVERVIEW, REPO_URL, VIEWS, type View } from "./config";
 
 maplibregl.setWorkerUrl(new URL("maplibre-gl-worker.mjs", location.href).href);
 const q = new URLSearchParams(location.search);
@@ -147,12 +147,25 @@ function go(v: View) {
   if (v.pitch && !terrain) { setTerrainButton(true); map.setTerrain({ source: "dem-terrain", exaggeration: 1 }); }
   look(map, v);
 }
-for (const v of VIEWS) {
-  const b = document.createElement("button");
-  b.textContent = t(v.ja, v.en);
-  b.onclick = () => go(v);
-  $("views").append(b);
+// A menu, not a row of buttons: places are grouped, and more can come. After a choice it shows its prompt again, so that
+// the same place can be chosen once more to go back to it.
+const menu = $("views") as HTMLSelectElement;
+const prompt = new Option(t("場所へ移動", "Go to a place"), "", true, true);
+prompt.disabled = true;
+menu.append(prompt);
+for (const [g, label] of Object.entries(GROUPS)) {
+  const og = document.createElement("optgroup");
+  og.label = t(label.ja, label.en);
+  for (const v of VIEWS.filter((v) => v.group === g)) og.append(new Option(t(v.ja, v.en), v.id));
+  menu.append(og);
 }
+menu.onchange = () => {
+  const v = VIEWS.find((v) => v.id === menu.value);
+  menu.selectedIndex = 0;
+  if (v) go(v);
+};
+menu.title = t("場所へ移動", "Go to a place");
+menu.setAttribute("aria-label", t("場所へ移動", "Go to a place"));
 $("terrain").onclick = () => {
   setTerrainButton(!terrain);
   if (!map) return;

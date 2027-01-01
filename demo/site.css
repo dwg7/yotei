@@ -9,9 +9,11 @@ html, body { margin: 0; height: 100%; color: #eef0ea; background: #141917; }
 h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: .06em; }
 .badge { font-size: 10.5px; color: var(--accent); border: 1px solid #f0c27f66; border-radius: 99px; padding: 0 8px; }
 nav { display: flex; align-items: flex-start; gap: 6px; margin-top: 8px; }
-#views { display: flex; flex-wrap: wrap; gap: 4px; }
-#views button { background: #ffffff12; }
-#views button:hover { color: var(--accent); }
+nav { align-items: center; }
+#views { flex: 1; min-width: 0; font: inherit; color: inherit; background: #ffffff12; border: 0; border-radius: 99px; padding: 3px 10px; cursor: pointer; }
+#views:hover { color: var(--accent); }
+#views:focus-visible { outline: 2px solid var(--accent); }
+#views option, #views optgroup { color: #eef0ea; background: #1c211e; }
 button { font: inherit; color: inherit; background: none; border: 0; border-radius: 99px; padding: 3px 10px; cursor: pointer; white-space: nowrap; }
 button:focus-visible { outline: 2px solid var(--accent); }
 #terrain { background: #ffffff12; font-weight: 600; }
@@ -37,5 +39,5 @@ a { color: var(--accent); }
 /* a narrow phone: the panel stays clear of the zoom buttons */
 @media (max-width: 374px) {
   #panel { max-width: calc(100vw - 70px); padding: 8px; }
-  #views button, #terrain { padding: 3px 7px; font-size: 12px; }
+  #views, #terrain { padding: 3px 7px; font-size: 12px; }
 }

@@ -569,3 +569,11 @@ Measured, on `dist/japan.equat` from the run through `run_area.sh` (code `da8dc8
   first from `japan.equat` and GLO-30 alone (PLAN-strip.md).
 - The first trial across Japan's edge (Tsushima and Busan) keeps every value of Japan. It showed that the page's water
   from GSI's vector tiles is wrong abroad; the page needs another rule before Tasuki is shown.
+
+## Y48: water from a tile set of the whole world; after Tasuki, Asia and Africa (2027-01-01, Hidenori)
+
+- The page's water now comes from OpenStreetMap water (OpenMapTiles schema, `openstreetmap_jp_planet` on
+  stars.optgeo.org) at every zoom, instead of GSI's vector tiles (Y42), which end with Japan: abroad the sea showed in the
+  land colour and their sea polygons lay over Korea. Water by height only when the tiles do not arrive. Seen at nine views,
+  with and without the tiles. The page depends on the same host as before.
+- After Tasuki, the next is a set for Asia and Africa.

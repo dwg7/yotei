@@ -1,6 +1,6 @@
-# Plan: the strip from pole to pole (Tasuki, proposed name)
+# Plan: Tasuki, the strip from pole to pole
 
-Status 2027-01-01: feasibility looked at, first measurements made; nothing built. Asked for by Hidenori: a Yotei over a
+Status 2027-01-01: range, steps and name decided; the first trial (T2) is done; nothing published. Asked for by Hidenori: a Yotei over a
 range of longitude that holds Japan well, from the North Pole to the South Pole, with mapterhorn's list of sources; in
 Japan the same as `japan.equat`. Then eastwards to 180 degrees, then westwards.
 
@@ -83,7 +83,7 @@ Estimated:
 | | what | done when |
 |---|---|---|
 | T1 | measurements of section 4 | done 2027-01-01, Antarctica excepted |
-| T2 | trial: one block across Japan's edge (Tsushima and Busan): take over, GLO-30 abroad | GSI pixels equal `japan.equat`; no step at the join beyond the GLO-30 one |
+| T2 | trial: two blocks across Japan's edge (Tsushima and Busan): take over, GLO-30 abroad | done 2027-01-01, see section 11 |
 | T3 | several faces: a trial across faces 1, 5, 6 and 9, and at both poles | `equat verify` and `check` pass; no missing pixel at face edges |
 | T4 | viewer: mixed finest Norder, globe, poles | seen on the local page |
 | T5 | independent review of this plan and of T2 and T3 | before the full build (CLAUDE.md) |
@@ -99,13 +99,33 @@ Hidenori's approval.
 
 ## 9. The name
 
-Proposed: **Tasuki** (襷), `tasuki.equat`: a sash from pole to pole across the globe, and the sash handed on in a relay,
-as the strip is handed east and then west. It stays a product of Project Yotei. Others considered: Shigosen (子午線,
-meridian; apt for the first strip, less so once it is wide), Obi (帯, band).
+**Tasuki** (襷), `tasuki.equat`: a sash from pole to pole across the globe, and the sash handed on in a relay, as the
+strip is handed east and then west. It is a product of Project Yotei.
 
-## 10. To be decided (Hidenori)
+## 10. Decided (Hidenori, 2027-01-01)
 
-1. The range: 120 to 155°E.
-2. Steps abroad: 1 m (smaller; about the accuracy of GLO-30) or 0.25 m (as in Japan). Proposed: **1 m**.
-3. The name.
-4. Publication terms abroad are GLO-30's; the Japanese part keeps GSI's and the Survey Act's. One file holds both.
+1. The range is 120 to 155°E.
+2. Heights abroad are coded in steps of 1 m; Japan keeps its steps.
+3. The name is Tasuki.
+4. The first version is made from `japan.equat` and GLO-30 alone. The finer sources come later, each after its vertical
+   datum and its step against GLO-30 are checked.
+
+Open: publication terms abroad are GLO-30's; the Japanese part keeps GSI's and the Survey Act's. One file holds both.
+
+## 11. Trial T2 (measured, `tools/strip.py`)
+
+Two N7 blocks: northern Tsushima (46,62) and Busan (46,63), with their ancestors, from `japan.equat`'s tiles and five
+GLO-30 cells.
+
+- 2,236 tiles, 59.5 MB packed; 2,212 copied byte for byte, 8 coded again, 16 new; 15 s. `equat verify` and `check` pass.
+- No tile of Japan from Norder 10 to 13 decodes otherwise than in the national file, and no pixel of Japan at Norder 9
+  and coarser differs.
+- Only the immediate children of a tile that changed need coding again: they decode to the same values, so that the
+  tiles below them stay as they are.
+- On the page, Busan's terrain, river and harbour are right.
+- Not shown by this trial: a join on land (there is only sea between the two), other faces, the poles.
+- **Found, for T4: the page paints water wrongly abroad from zoom 8.** It takes water from GSI's vector tiles there.
+  Where they have no tile, the sea shows in the land colour; where a tile of theirs reaches abroad, its water lies over
+  the land as a straight-edged block. Without the vector tiles (water by height) the same views are right. The page will
+  need to know where Japan ends, or a water source for the world. The live page uses the same rule and shows Korea's
+  coarse terrain from `japan.equat`, so it is likely affected too (not checked).

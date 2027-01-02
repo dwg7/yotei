@@ -596,3 +596,23 @@ Rules chosen by the agent while doing so (each can be changed by building again)
 Publishing any of it still needs Hidenori's approval, and whether the pending Survey Act application covers the Japanese
 data inside a product of another name is Hidenori's to confirm.
 
+## Y50: the upload of Tasuki, and the Survey Act (2027-01-02, Hidenori)
+
+- The upload of Tasuki to Source Cooperative is approved. It is not done before about 18:00 JST on 2027-01-03, and is
+  then done from the building machine itself.
+- Hidenori will arrange that the approval number applies to the Japanese data in Tasuki; no concern for the agent.
+- The text of the published README is shown to Hidenori before it goes up.
+
+
+## Y51: red relief views use a descriptive name and the original method only (2027-01-02, Hidenori)
+
+- Only the original method (slope as red saturation, openness as lightness), whose patent (Japan 3670274) expired on
+  2023-11-05 according to the inventor's 2024 report. The improved colour-adjusted method (Japan 5281518, in force
+  until 2029) is not implemented.
+- Name: "slope–openness red shading". "RRIM" and the Japanese product name are not used to name our figures, layers or
+  files. "RRIM®" appears on rrim.jp. A registration of the Japanese name was not found by web search, and J-PlatPat was
+  under maintenance: look it up before publishing.
+- Credit in the text: the method follows the first version of the red relief image map devised by Tatsuro Chiba and
+  Asia Air Survey, is our own implementation, and is not an Asia Air Survey product. Cite Chiba and Suzuki (2004) and
+  Yokoyama et al. (1999).
+- The company is not asked to approve this: a request would give it work and no benefit.

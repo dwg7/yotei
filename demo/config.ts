@@ -5,10 +5,8 @@ export const APPROVAL_NUMBER = "";
 export const DATA_BASE = "https://data.source.coop/smartmaps/foil4gr1/yotei/";
 /** The one data file, <DATA>.equat: all of Japan (Y41), Hokkaido up to Etorofu included. */
 export const DATA = "japan";
-/** its extent, as in the file's header [west, south, east, north]; Okinotorishima to Minamitorishima */
-export const BOUNDS: [number, number, number, number] = [122.8546, 20.3979, 154.0173, 45.6039];
-/** what the first view shows: Yonaguni to Etorofu, the Ogasawara Islands included. The whole extent would make the main
- * islands small, for Okinotorishima and Minamitorishima lie far out. */
+/** what the first view shows: Yonaguni to Etorofu, the Ogasawara Islands included. The whole extent (read from the file's
+ * header) would make the main islands small, for Okinotorishima and Minamitorishima lie far out. */
 export const OVERVIEW: [number, number, number, number] = [122.9, 24.0, 149.0, 45.6];
 export const REPO_URL = "https://github.com/dwg7/yotei";
 

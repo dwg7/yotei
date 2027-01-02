@@ -65,7 +65,7 @@ def decode_tile(q_full, valid, tol, div, parent=None, child=0):
     return val.astype(np.float32), valid
 
 
-def encode_tile(height, tol, div, parent=None, child=0):
+def encode_tile(height, tol, div, parent=None, child=0, level=9):
     """height: float32 (W, W) with NaN for invalid. Returns (stored bytes, decoded fill, decoded valid, q count) or None if
     no pixel is valid."""
     valid = ~np.isnan(height)
@@ -89,7 +89,7 @@ def encode_tile(height, tol, div, parent=None, child=0):
     head = b"HD" + bytes([version, 0 if allvalid else 1, tol]) + struct.pack("<H", W) + (bytes([div]) if version == 2 else b"")
     mask = b"" if allvalid else np.packbits(valid.ravel(), bitorder="little").tobytes()
     raw = head + mask + payload
-    co = zlib.compressobj(9, zlib.DEFLATED, -15)
+    co = zlib.compressobj(level, zlib.DEFLATED, -15)
     stored = co.compress(raw) + co.flush()
     return stored, fill, (None if allvalid else valid), int(qv.size)
 
@@ -137,11 +137,11 @@ def _varint(v):
 
 
 def write_pmtiles(path, tiles, metadata, bounds, zoom_range):
-    """tiles: dict {(z, x, y): bytes, or the path of a file holding them}. One root directory (uncompressed), clustered, tile data without compression."""
+    """tiles: dict {(z, x, y): bytes, the path of a file holding them, or (path, offset, length) within a file}. One root directory (uncompressed), clustered, tile data without compression."""
     items = sorted((tile_id(z, x, y), data) for (z, x, y), data in tiles.items())
     entries, offset = [], 0
     for tid, data in items:
-        size = os.path.getsize(data) if isinstance(data, str) else len(data)
+        size = os.path.getsize(data) if isinstance(data, str) else data[2] if isinstance(data, tuple) else len(data)
         entries.append((tid, offset, size))
         offset += size
     d = bytearray(_varint(len(entries)))
@@ -170,8 +170,15 @@ def write_pmtiles(path, tiles, metadata, bounds, zoom_range):
     assert len(hdr) == 127, len(hdr)
     with open(path, "wb") as fh:
         fh.write(hdr); fh.write(root); fh.write(meta)
+        sources = {}                    # a few open files at a time, the least recently used closed first
         for _, data in items:
-            if isinstance(data, str):
+            if isinstance(data, tuple):
+                src = sources.pop(data[0], None) or open(data[0], "rb")
+                sources[data[0]] = src
+                if len(sources) > 64:
+                    sources.pop(next(iter(sources))).close()
+                src.seek(data[1]); fh.write(src.read(data[2]))
+            elif isinstance(data, str):
                 with open(data, "rb") as part:
                     fh.write(part.read())
             else:

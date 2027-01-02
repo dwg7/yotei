@@ -577,3 +577,22 @@ Measured, on `dist/japan.equat` from the run through `run_area.sh` (code `da8dc8
   land colour and their sea polygons lay over Korea. Water by height only when the tiles do not arrive. Seen at nine views,
   with and without the tiles. The page depends on the same host as before.
 - After Tasuki, the next is a set for Asia and Africa.
+
+## Y49: how Tasuki is built (2027-01-02)
+
+Hidenori: go on into production once the review is dealt with; show what is ready, with a provisional service in mind;
+the unit of production is a base face or an EqualTiles tile below it; keep the memory low; download slowly and for long,
+try production often and in small steps.
+
+Rules chosen by the agent while doing so (each can be changed by building again):
+
+- A Norder 9 tile is built where it touches 120 to 155°E and a published GLO-30 cell, and is built whole.
+- All of Japan is part of every build, whatever the units, so that a file that is shown holds what `japan.equat` holds.
+- Abroad, heights below 0 m are kept (GLO-30 has the sea at 0 m; Lake Eyre and its like stay below it). In Japan's own
+  blocks the national file's values stay as they are.
+- Values are rounded to the tile's step before coding, so that a tile decodes to the same whatever its parent.
+- zlib level 6 for new tiles (0.9 % larger than level 9 on a sample, 3.4 times as fast).
+
+Publishing any of it still needs Hidenori's approval, and whether the pending Survey Act application covers the Japanese
+data inside a product of another name is Hidenori's to confirm.
+

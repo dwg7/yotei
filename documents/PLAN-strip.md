@@ -86,7 +86,7 @@ Estimated:
 | T2 | trial: two blocks across Japan's edge (Tsushima and Busan): take over, GLO-30 abroad | done 2027-01-01, see section 11 |
 | T3 | several faces: a trial across faces 1, 5, 6 and 9, and at both poles | done 2027-01-02, see section 12 |
 | T4 | viewer: mixed finest Norder, globe, poles | done 2027-01-02, see section 13 |
-| T5 | independent review of this plan and of T2 and T3 | before the full build (CLAUDE.md) |
+| T5 | independent review of this plan and of T2 and T3 | done 2027-01-02, see section 14 |
 | T6 | download GLO-30, build, check, publish (Hidenori's go) | |
 | E1 | eastwards to 180°, with New Zealand's 1 m | |
 | W1 | westwards, by ranges | |
@@ -162,4 +162,34 @@ each side of the edge between faces 5 and 1), 9:99,127 (Timor), 9:125,102 (New G
 - Outside the bounds there is no height. Where no terrain tile is asked for, the page shows its own grey tone there, not
   the colour of water. At low zoom a terrain tile reaches beyond the bounds and shows flat land, which is right in shape.
 - Still written for Japan alone, to change at publication: the page's text, views, overview and `DATA`.
+
+## 14. Review T5, and the builder that answers it
+
+A review from another context (2027-01-02) found the take-over rule holding on the trial blocks but the full build not
+ready. Its findings and what was done:
+
+| finding | now |
+|---|---|
+| `strip.py` would need hundreds of GB of memory and cannot restart | `tools/tasuki.py` works block by block, keeps finished parts, and refers to Japan's tiles where they are instead of copying them |
+| the checks shared the builder's mask and values, and could not see a shift of the GLO-30 sampling | `tools/check_tasuki.py` decodes the output's own bytes, takes coverage from the national file's directory, and compares with GDAL on a mosaic; shifted by a post, the comparison must fail |
+| which blocks are built was not defined | `tasuki.py plan`: 10,478 Norder 7 blocks, 3,436 GLO-30 cells; 403 of the blocks are Japan's |
+| land below sea level was flattened | kept abroad (Y49) |
+| GLO-30 was held constant at cell edges | the next cell's first row or column is read |
+| attribution was short | the full text is in `index.json`; the text of the publication is still to write |
+| Survey Act scope | for Hidenori (Y49) |
+| take-over at Norder 0 to 3 keeps the national value over a whole pixel that is partly abroad | as before; a known limit |
+| GLO-30 is a surface model on EGM2008, GSI's data bare ground on the Japanese datum | a known limit; Japan has no land border, so the two meet at sea |
+| size: 46 GB and 10 to 16 GB is 56 to 62 GB, not "60 to 75 GB" (section 4) | to be measured by the build |
+
+Measured on the way (one machine, 10 cores, 16 GB):
+
+- Peak memory of one worker fell from 1,391 MB to 524 MB on a two-block sample, with identical tiles (GLO-30 read by
+  windows, tiles sampled in strips, the national directory as arrays).
+- A land block abroad fell from 3.0 s to 1.7 s (zlib 6; the latitude by a series, within 2 mm; 39 of 262,144 values of
+  that block's Norder 7 tile differ by 1 m through rounding).
+- Japan's 403 blocks: 3 minutes with 4 workers, 2.6 GB for all processes together. With them alone: 1,127,295 tiles,
+  46.13 GB; every tile of `japan.equat` is there and 0 of 1,143,457,664 decoded pixels of Japan differ (check 6
+  minutes). There is no land abroad in Japan's blocks, so GLO-30 was not checked there; on a unit with Busan it was.
+
+Units: `blocks` and `top` take base faces or tiles of them (`1`, `1:2:1,2`). `fetch_glo30.py` gets the cells.
 

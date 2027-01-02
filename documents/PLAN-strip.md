@@ -85,7 +85,7 @@ Estimated:
 | T1 | measurements of section 4 | done 2027-01-01, Antarctica excepted |
 | T2 | trial: two blocks across Japan's edge (Tsushima and Busan): take over, GLO-30 abroad | done 2027-01-01, see section 11 |
 | T3 | several faces: a trial across faces 1, 5, 6 and 9, and at both poles | done 2027-01-02, see section 12 |
-| T4 | viewer: mixed finest Norder, globe, poles | seen on the local page |
+| T4 | viewer: mixed finest Norder, globe, poles | done 2027-01-02, see section 13 |
 | T5 | independent review of this plan and of T2 and T3 | before the full build (CLAUDE.md) |
 | T6 | download GLO-30, build, check, publish (Hidenori's go) | |
 | E1 | eastwards to 180°, with New Zealand's 1 m | |
@@ -149,3 +149,17 @@ each side of the edge between faces 5 and 1), 9:99,127 (Timor), 9:125,102 (New G
   `strip.py` now takes the publisher's `tileList.txt` and stops when a listed cell is missing. The full build must keep
   this rule. T2 was run again with it: no cell was missing and the output is identical.
 - For T4: the page keeps both the view and the terrain source inside Japan's bounds; both must follow the file's extent.
+
+## 13. Viewer T4 (measured, local page)
+
+- The page now takes its bounds from the file's header. A file spanning more than 90 degrees of latitude is shown as a
+  globe and the view is not held inside the bounds. `japan.equat` is shown as before: nine views of the new build and of
+  the live page had no differing pixel.
+- Tried with the blocks of T2 and T3 in one file (2,505 tiles): Japan's finest (Norder 13) and abroad (Norder 9) show in
+  one view without holes; where a tile has no finer child the plugin reads the coarser one.
+- **Limit: nothing is drawn beyond 85.05 degrees.** The page draws Web Mercator tiles. The file holds the data to the
+  poles; MapLibre stretches the last row over the caps.
+- Outside the bounds there is no height. Where no terrain tile is asked for, the page shows its own grey tone there, not
+  the colour of water. At low zoom a terrain tile reaches beyond the bounds and shows flat land, which is right in shape.
+- Still written for Japan alone, to change at publication: the page's text, views, overview and `DATA`.
+

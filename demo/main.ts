@@ -3,7 +3,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { Protocol, EqualTilesArchive } from "../work/ext/plugin/build/index.js";
 import { open } from "@equat/reader";
 import { ScaleDenominatorControl } from "../work/ext/scale-control/src/index";
-import { APPROVAL_NUMBER, BOUNDS, DATA, DATA_BASE, GROUPS, OVERVIEW, REPO_URL, VIEWS, type View } from "./config";
+import { APPROVAL_NUMBER, DATA, DATA_BASE, GROUPS, OVERVIEW, REPO_URL, VIEWS, type View } from "./config";
 
 maplibregl.setWorkerUrl(new URL("maplibre-gl-worker.mjs", location.href).href);
 const q = new URLSearchParams(location.search);
@@ -22,14 +22,22 @@ const protocol = new Protocol({
 });
 maplibregl.addProtocol("equaltiles", protocol.tile);
 
-async function register(): Promise<{ bytes: number; warnings: string[] }> {
+// The extent comes from the file's header, cut to what Web Mercator tiles can hold. A file that spans more than 90 degrees
+// of latitude (a strip from pole to pole) is shown as a globe and is not held inside its bounds.
+const MERCATOR_LAT = 85.051129;
+type Extent = { bounds: [number, number, number, number]; wide: boolean };
+async function register(): Promise<Extent & { bytes: number; warnings: string[] }> {
   const eq = await open(new URL(`${DATA}.equat`, base).href);
   // the page writes the attribution itself (below), so the file's own line is not shown twice
   const index = { ...(eq.getIndex() as any), attribution: undefined };
   protocol.add(new (EqualTilesArchive as any)(DATA, {
     index, readTile: (f: number, o: number, x: number, y: number) => eq.getTile(f, o, x, y, { decompress: true }),
   }));
-  return { bytes: index.bytes as number, warnings: eq.warnings };
+  const h = eq.header;
+  return {
+    bytes: index.bytes as number, warnings: eq.warnings, wide: h.maxLat - h.minLat > 90,
+    bounds: [h.minLon, Math.max(h.minLat, -MERCATOR_LAT), h.maxLon, Math.min(h.maxLat, MERCATOR_LAT)],
+  };
 }
 
 // Hypsometric tints in the Swiss manner (pale lowland greens, warm heights, warm light and cool shade from three
@@ -49,13 +57,17 @@ const WATER = "#2f5d6e", CLEAR = "rgba(47, 93, 110, 0)";
 const byHeight: any = ["interpolate", ["linear"], ["elevation"], -0.3, CLEAR, -0.1, WATER, 0.4, WATER, 0.6, CLEAR];
 const omt = { type: "vector" as const, tiles: ["https://stars.optgeo.org/openstreetmap_jp_planet/{z}/{x}/{y}"], maxzoom: 14 };
 
-const style = (): maplibregl.StyleSpecification => {
-  const dem = { type: "raster-dem" as const, url: `equaltiles://${DATA}`, tileSize: 512, encoding: "terrarium" as const, bounds: BOUNDS };
+// Outside a strip's bounds there is no height: its own tone, so that land there does not read as sea.
+const NO_DATA = "#4a4f4b";
+
+const style = ({ bounds, wide }: Extent): maplibregl.StyleSpecification => {
+  const dem = { type: "raster-dem" as const, url: `equaltiles://${DATA}`, tileSize: 512, encoding: "terrarium" as const, bounds };
   return {
     version: 8,
+    ...(wide ? { projection: { type: "globe" as const } } : {}),
     sources: { dem, "dem-terrain": dem, omt },
     layers: [
-      { id: "bg", type: "background", paint: { "background-color": WATER } },
+      { id: "bg", type: "background", paint: { "background-color": wide ? NO_DATA : WATER } },
       { id: "color", type: "color-relief", source: "dem", paint: { "color-relief-color": colors } } as any,
       { id: "shade", type: "hillshade", source: "dem", paint: {
         "hillshade-method": "multidirectional", "hillshade-exaggeration": 0.4,
@@ -80,7 +92,6 @@ function setTerrainButton(on: boolean) {
 // The URL carries the camera (maplibre-gl-scale-denominator-control). "#shiripa" and the like open a view by name.
 const named = (): View | undefined => VIEWS.find((v) => v.id === location.hash.slice(1));
 const camera = ({ center, zoom, pitch, bearing }: View) => ({ center, zoom, pitch, bearing });
-const [west, south, east, north] = BOUNDS;
 
 // no flight: it would fetch tiles all the way. The overview takes the zoom that shows OVERVIEW whole.
 function look(m: maplibregl.Map, v: View) {
@@ -97,11 +108,12 @@ async function start() {
     const t0 = performance.now();
     const meta = await register();
     const first = named() ?? VIEWS[0];
+    const [west, south, east, north] = meta.bounds;
     // a name (or nothing) is no camera: drop it, so the map starts from the view's own
     if (!location.hash.includes("/")) history.replaceState(null, "", location.pathname + location.search);
     const m = map = new maplibregl.Map({
-      container: "map", style: style(), ...camera(first), maxPitch: 85,
-      maxBounds: [[west - 1, south - 1], [east + 1, north + 1]], attributionControl: false,
+      container: "map", style: style(meta), ...camera(first), maxPitch: 85, attributionControl: false,
+      ...(meta.wide ? {} : { maxBounds: [[west - 1, south - 1], [east + 1, north + 1]] as maplibregl.LngLatBoundsLike }),
     });
     w.__map = m;
     if (!location.hash) look(m, first);
